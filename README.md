@@ -1,0 +1,87 @@
+# omp-quota
+
+This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts: what the session waits on, how full the context is, and how much of your subscription you have used.
+
+```text
+? 3m · ctx 34% · 7d 45% · Fable 62%  3d
+```
+
+## Install
+
+```sh
+omp plugin install npm:@webdavis/omp-quota
+```
+
+Restart omp after the install.
+
+## Use
+
+There's nothing to do. The status shows for the main agent in omp's interactive screen.
+
+| Part      | Example      | Meaning                                                                      |
+| --------- | ------------ | ---------------------------------------------------------------------------- |
+| Attention | `? 3m`       | A tool approval or a plan review has waited on you for 3 minutes             |
+| Attention | `↻ 2/5`      | omp retries after a provider error: attempt 2 of 5                           |
+| Context   | `ctx 34%`    | The context holds 34% of what it can hold before omp compacts it             |
+| Context   | `ctx 58% 2×` | The tokens are past the model's long-context price threshold                 |
+| Context   | `ctx –`      | The agent on screen has no context to read                                   |
+| Usage     | `7d 45%`     | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
+| Usage     | ` 3d`       | The windows before it reset in 3 days                                        |
+
+- With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting can't be read, it is the token count, as in `ctx 250K`.
+- While a subagent is on screen, `ctx` is that subagent's.
+- A window of a day or longer shows from 30% used, and a shorter one from 50%. At most the two windows nearest their limits show.
+- A figure turns to your theme's warning color at 80%, and to its error color at 95%, where it also gets a `!`.
+- A usage reading older than 12 minutes is dim.
+- On a narrow pane the status shortens: under 160 columns a tier's name becomes its first letter, under 140 the reset time goes, and under 120 usage goes.
+
+Run `/quota` to see what the extension last read, how old it is, and the last usage error.
+
+### Where it shows
+
+omp shows the status as a chip in the status line when your layout lists the `status` segment. Otherwise it shows in a row under the input box. To show it only in the status line, add `status` to a segment list and turn the row off:
+
+```yaml
+statusLine:
+  showHookStatus: false
+```
+
+## Settings
+
+| Setting              | Meaning                                                  | Default |
+| -------------------- | -------------------------------------------------------- | ------- |
+| `showLongWindowsAt`  | The percent at which a window of a day or longer shows   | `30`    |
+| `showShortWindowsAt` | The percent at which a shorter window shows              | `50`    |
+| `warnAt`             | The percent at which a figure turns to the warning color | `80`    |
+| `alertAt`            | The percent at which a figure turns to the error color   | `95`    |
+
+```sh
+omp plugin config set @webdavis/omp-quota showLongWindowsAt 0
+```
+
+A change applies once you restart omp. A value that isn't a number from 0 to 100 gives the default, and the extension says so when the session starts.
+
+## Limits
+
+- The extension needs omp 19.4 or later.
+- It reads omp's compaction ceiling, its usage reports and its agent list from outside omp's extension interface. If an omp update changes one, that part falls back and the extension warns once. A weekly CI job checks them against the newest omp.
+- With several accounts logged in to one provider, usage shows once the session's first request has picked one.
+- A subagent that runs in a worker thread shows `ctx –`.
+- The reset icon needs a Nerd Font.
+
+## Develop
+
+```sh
+bun install                # installs the dependencies in package.json
+bun run test               # runs the unit and integration tests, which load nothing from omp
+bun run test:omp           # runs the contract tests, which load omp, with the settings saved in test/fixtures
+bun run typechecker        # runs the TypeScript type-checker on src/ and test/
+bun run format             # formats the files with Prettier
+bun run format:check       # checks the format and changes no file
+bun run verify             # runs the CI checks: the tests, the type-checker and the format check
+```
+
+## Release
+
+1. Change `version` in `package.json`. Merge the change to `main` in a pull request.
+2. Push a tag. The tag name is `v` and then the version. The tag publishes the package to npm and creates the GitHub release.
