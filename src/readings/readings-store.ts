@@ -23,6 +23,10 @@ export class ReadingsStore implements Readings, Recorder {
     this.open.set(key, wait);
   }
 
+  closeWait(key: string): void {
+    this.open.delete(key);
+  }
+
   recordContext(reading: ContextReading | undefined): void {
     this.latestContext = reading;
   }

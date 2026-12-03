@@ -33,6 +33,16 @@ test("gives a wait it opened, with the time it began", () => {
   expect(sut.waits()).toEqual([{ kind: "approval", since: 7 }]);
 });
 
+test("forgets a closed wait", () => {
+  const sut = makeSUT();
+
+  sut.openWait("approval", { kind: "approval", since: 7 });
+
+  sut.closeWait("approval");
+
+  expect(sut.waits()).toEqual([]);
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");
