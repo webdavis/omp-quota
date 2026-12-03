@@ -41,6 +41,14 @@ test("marks the double price past the long-context threshold", () => {
   ]);
 });
 
+test("takes the tone of its share", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 40, ceilingPercentOfWindow: 50 }) }))).toEqual([
+    { text: "ctx 80%", tone: "warning" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
   trackForMemoryLeaks(sut, "ContextStatusPart");
