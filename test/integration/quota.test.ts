@@ -62,6 +62,15 @@ test("shows an approval that waits on the owner until it is answered", async () 
   expect(omp.statuses).toEqual(["ctx 34%", "? 0m · ctx 34%", "ctx 34%"]);
 });
 
+test("shows a plan review that waits on the owner", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("turn_end");
+
+  await omp.emit("plan_review_requested");
+
+  expect(omp.statuses.at(-1)).toBe("? 0m · ctx 34%");
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
