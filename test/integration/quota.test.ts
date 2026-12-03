@@ -30,6 +30,18 @@ test("a subagent's copy sets no status and starts no timer", async () => {
   expect([omp.statuses, omp.intervals]).toEqual([[], []]);
 });
 
+test("shows a settings notice when the session starts, and starts one timer for the whole process", async () => {
+  const { omp } = makeSUT({ notices: ["omp-quota: warnAt must be a number from 0 to 100, so 80 is used."] });
+
+  await omp.emit("session_start");
+  await omp.emit("session_start");
+
+  expect([omp.notifications, omp.intervals]).toEqual([
+    ["omp-quota: warnAt must be a number from 0 to 100, so 80 is used."],
+    [5_000],
+  ]);
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(

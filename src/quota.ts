@@ -95,10 +95,14 @@ export function quotaWith(
   omp.on("session_compact", acting(update));
   omp.on("auto_compaction_end", acting(update));
 
+  let ticking = false;
   omp.on(
     "session_start",
     acting(() => {
+      for (const notice of settings.notices) surface.warn(notice);
       update();
+      if (ticking) return;
+      ticking = true;
       context().setInterval(update, 5_000);
     }),
   );
