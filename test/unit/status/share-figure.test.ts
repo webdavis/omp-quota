@@ -6,3 +6,7 @@ const POINTS = { warnAt: 80, alertAt: 95 };
 test("a share under the warn point has no tone", () => {
   expect(shareFigureOf(79, POINTS)).toEqual({ text: "79%" });
 });
+
+test("a share at the warn point has the warning tone", () => {
+  expect(shareFigureOf(80, POINTS)).toEqual({ text: "80%", tone: "warning" });
+});

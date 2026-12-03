@@ -5,6 +5,7 @@ export interface SharePoints {
   alertAt: number;
 }
 
-export function shareFigureOf(share: number, _points: SharePoints): StatusPiece {
+export function shareFigureOf(share: number, points: SharePoints): StatusPiece {
+  if (share >= points.warnAt) return { text: `${share}%`, tone: "warning" };
   return { text: `${share}%` };
 }
