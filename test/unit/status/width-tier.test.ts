@@ -14,3 +14,7 @@ test("a wide pane gives the full tier", () => {
 test("a pane just under the full width cuts tier names", () => {
   expect(widthTierOf(TOO_NARROW_FOR_TIER_NAMES)).toBe("short names");
 });
+
+test("a pane just under the next width drops the countdown", () => {
+  expect(widthTierOf(TOO_NARROW_FOR_COUNTDOWNS)).toBe("no countdown");
+});
