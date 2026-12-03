@@ -29,6 +29,20 @@ test("gives the only account's report before any request marks it in use", async
   expect(await sut.read()).toEqual(FIRST);
 });
 
+test("gives no report while several accounts are logged in and none is in use", async () => {
+  const { sut, reports, accounts } = makeSUT();
+  reports.reports = [
+    { credentialId: 1, windows: FIRST },
+    { credentialId: 2, windows: SECOND },
+  ];
+  accounts.accounts = [
+    { credentialId: 1, active: false },
+    { credentialId: 2, active: false },
+  ];
+
+  expect(await sut.read()).toBeUndefined();
+});
+
 function makeSUT() {
   const reports = new UsageReportsStub();
   const accounts = new AccountsStub();
