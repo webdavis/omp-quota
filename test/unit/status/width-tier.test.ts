@@ -18,3 +18,7 @@ test("a pane just under the full width cuts tier names", () => {
 test("a pane just under the next width drops the countdown", () => {
   expect(widthTierOf(TOO_NARROW_FOR_COUNTDOWNS)).toBe("no countdown");
 });
+
+test("a pane just under the last width drops usage", () => {
+  expect(widthTierOf(TOO_NARROW_FOR_USAGE)).toBe("no usage");
+});
