@@ -94,6 +94,14 @@ export function quotaWith(
   omp.on("session_switch", acting(update));
   omp.on("session_compact", acting(update));
   omp.on("auto_compaction_end", acting(update));
+
+  omp.on(
+    "session_start",
+    acting(() => {
+      update();
+      context().setInterval(update, 5_000);
+    }),
+  );
 }
 
 export default async function quota(omp: ExtensionAPI): Promise<void> {

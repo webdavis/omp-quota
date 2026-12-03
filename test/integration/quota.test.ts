@@ -12,6 +12,14 @@ test("shows the context share after a turn", async () => {
   expect(omp.statuses).toEqual(["ctx 34%"]);
 });
 
+test("shows the chip and refreshes it every five seconds once the session starts", async () => {
+  const { omp } = makeSUT();
+
+  await omp.emit("session_start");
+
+  expect([omp.statuses, omp.intervals]).toEqual([["ctx 34%"], [5_000]]);
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
