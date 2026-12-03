@@ -1,5 +1,5 @@
 import type { Snapshot } from "../readings/snapshot.ts";
-import type { SharePoints } from "../status/share-figure.ts";
+import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 
@@ -15,6 +15,10 @@ export class UsageStatusPart implements StatusPart {
   ) {}
 
   render({ usage }: Snapshot): StatusPiece[] {
-    return usage ? [{ text: `${this.points.warnAt}${this.showAt.long}` }] : [];
+    if (!usage) return [];
+    return usage.windows.map((window) => {
+      const figure = shareFigureOf(window.usedFraction * 100, this.points);
+      return { text: `${window.id} ${figure.text}` };
+    });
   }
 }

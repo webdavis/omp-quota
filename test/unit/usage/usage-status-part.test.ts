@@ -15,6 +15,12 @@ test("says nothing with no usage reading", () => {
   expect(sut.render(aSnapshot())).toEqual([]);
 });
 
+test("shows a long window past its show point as its id and percent", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([{ text: "7d 45%" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
