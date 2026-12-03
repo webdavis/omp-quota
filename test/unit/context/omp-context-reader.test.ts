@@ -9,6 +9,13 @@ test("reads the main agent's usage and ceiling", () => {
   expect(sut.read(undefined)).toEqual({ tokens: 170_000, percentOfWindow: 17, ceilingPercentOfWindow: 50 });
 });
 
+test("reads a subagent from omp's agent registry", () => {
+  const { sut, omp } = makeSUT();
+  omp.agents.set("0-Explore", aSource(40_000));
+
+  expect(sut.read("0-Explore")?.tokens).toBe(40_000);
+});
+
 function makeSUT() {
   const omp = new OmpContextStub();
   const sut = new OmpContextReader(omp);

@@ -21,12 +21,13 @@ export class OmpContextReader implements ContextReader {
   constructor(private readonly omp: OmpContext) {}
 
   read(agentId: string | undefined): ContextReading | undefined {
-    const source = this.omp.main();
-    const usage = source.getContextUsage()!;
+    const source = agentId === undefined ? this.omp.main() : this.omp.agent(agentId);
+    const usage = source?.getContextUsage();
+    if (!source?.model || !usage) return undefined;
     return {
       tokens: usage.tokens,
       percentOfWindow: usage.percent,
-      ceilingPercentOfWindow: this.omp.ceilingPercentOf(source.model!) ?? "off",
+      ceilingPercentOfWindow: this.omp.ceilingPercentOf(source.model) ?? "off",
     };
   }
 }
