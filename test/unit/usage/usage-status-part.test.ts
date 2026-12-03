@@ -84,6 +84,16 @@ test("shows each countdown for windows with different resets", () => {
   ]);
 });
 
+test("drops the countdown on a pane too narrow for it", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({ columns: TOO_NARROW_FOR_COUNTDOWNS, usage: aUsage([aLongWindow({ resetsAt: 3 * A_DAY })]) }),
+    ),
+  ).toEqual([{ text: "7d 45%" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");

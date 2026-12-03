@@ -28,7 +28,9 @@ export class UsageStatusPart implements StatusPart {
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}` };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
       const countdown =
-        sharesTheNextReset || window.resetsAt === undefined ? undefined : countdownTo(window.resetsAt, now);
+        tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined
+          ? undefined
+          : countdownTo(window.resetsAt, now);
       return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" }] : [piece];
     });
   }
