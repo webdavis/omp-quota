@@ -16,6 +16,12 @@ test("reads a subagent from omp's agent registry", () => {
   expect(sut.read("0-Explore")?.tokens).toBe(40_000);
 });
 
+test("gives no reading for an agent with no session", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.read("0-Parked")).toBeUndefined();
+});
+
 function makeSUT() {
   const omp = new OmpContextStub();
   const sut = new OmpContextReader(omp);
