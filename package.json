@@ -23,6 +23,33 @@
   "files": [
     "src"
   ],
+  "omp": {
+    "extensions": [
+      "./src/quota.ts"
+    ],
+    "settings": {
+      "showLongWindowsAt": {
+        "type": "number",
+        "default": 30,
+        "description": "The percent at which a usage window of a day or longer shows. 0 always shows it."
+      },
+      "showShortWindowsAt": {
+        "type": "number",
+        "default": 50,
+        "description": "The percent at which a usage window shorter than a day shows. 0 always shows it."
+      },
+      "warnAt": {
+        "type": "number",
+        "default": 80,
+        "description": "The percent at which a figure turns to the warning colour."
+      },
+      "alertAt": {
+        "type": "number",
+        "default": 95,
+        "description": "The percent at which a figure turns to the error colour and gets an exclamation mark."
+      }
+    }
+  },
   "scripts": {
     "test": "bun test test/unit test/integration --timeout=50",
     "typechecker": "tsc --noEmit",
