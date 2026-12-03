@@ -1,5 +1,6 @@
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import type { ResolvedSettings } from "./settings/resolved-settings.ts";
+import type { Wait } from "./readings/snapshot.ts";
 import { ActiveAccountUsageReader } from "./usage/active-account-usage-reader.ts";
 import { AttentionStatusPart } from "./attention/attention-status-part.ts";
 import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";
@@ -106,6 +107,25 @@ export function quotaWith(
       context().setInterval(update, 5_000);
     }),
   );
+
+  const waitFor = (opened: string, closed: string, key: string, wait: () => Wait) => {
+    omp.on(
+      opened as "turn_end",
+      acting(() => (store.openWait(key, wait()), refresher.refresh())),
+    );
+    omp.on(
+      closed as "turn_end",
+      acting(() => (store.closeWait(key), refresher.refresh())),
+    );
+  };
+  waitFor("tool_approval_requested", "tool_approval_resolved", "approval", () => ({
+    kind: "approval",
+    since: clock.now(),
+  }));
+  waitFor("plan_review_requested", "plan_review_resolved", "plan review", () => ({
+    kind: "plan review",
+    since: clock.now(),
+  }));
 }
 
 export default async function quota(omp: ExtensionAPI): Promise<void> {
