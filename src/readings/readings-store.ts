@@ -7,6 +7,7 @@ export class ReadingsStore implements Readings, Recorder {
   private latestUsage: UsageReading | undefined;
   private readonly open = new Map<string, Wait>();
   private latestUsageError: UsageError | undefined;
+  private viewed: string | undefined;
 
   context(): ContextReading | undefined {
     return this.latestContext;
@@ -34,6 +35,15 @@ export class ReadingsStore implements Readings, Recorder {
 
   recordUsageError(error: UsageError): void {
     this.latestUsageError = error;
+  }
+
+  viewedAgent(): string | undefined {
+    return this.viewed;
+  }
+
+  view(agentId: string | undefined): void {
+    this.viewed = agentId;
+    this.latestContext = undefined;
   }
 
   recordContext(reading: ContextReading | undefined): void {

@@ -53,6 +53,16 @@ test("keeps a usage error beside the last good reading", () => {
   expect([sut.usage(), sut.usageError()]).toEqual([aUsage([aLongWindow()], 42), { message: "offline", at: 60 }]);
 });
 
+test("names the agent on screen and forgets the last one's context", () => {
+  const sut = makeSUT();
+
+  sut.recordContext(aContext());
+
+  sut.view("0-Explore");
+
+  expect([sut.viewedAgent(), sut.context()]).toEqual(["0-Explore", undefined]);
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");

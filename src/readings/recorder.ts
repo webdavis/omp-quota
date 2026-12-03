@@ -6,4 +6,5 @@ export interface Recorder {
   openWait(key: string, wait: Wait): void;
   closeWait(key: string): void;
   recordUsageError(error: UsageError): void;
+  view(agentId: string | undefined): void;
 }
