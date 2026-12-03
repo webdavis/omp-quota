@@ -2,6 +2,7 @@ import type { Clock } from "./clock.ts";
 import type { ContextReader } from "./context-reader.ts";
 import type { Recorder } from "./recorder.ts";
 import type { UsageReader } from "./usage-reader.ts";
+import { usageReadIsDue } from "../usage/usage-schedule.ts";
 
 export class ScheduledSampler {
   constructor(
@@ -11,11 +12,16 @@ export class ScheduledSampler {
     private readonly clock: Clock,
   ) {}
 
+  private lastAttempt: number | undefined;
+
   sampleContext(): void {
     this.store.recordContext(this.contextReader.read(this.store.viewedAgent()));
   }
 
   async sampleUsage(): Promise<boolean> {
+    const now = this.clock.now();
+    if (!usageReadIsDue(now, this.lastAttempt)) return false;
+    this.lastAttempt = now;
     await this.usageReader.read();
     return true;
   }

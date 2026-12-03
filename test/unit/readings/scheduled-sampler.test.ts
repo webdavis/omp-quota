@@ -32,6 +32,16 @@ test("reads usage when a read is due", async () => {
   expect(usageReader.messages).toEqual(["read"]);
 });
 
+test("does not read usage again before the interval has passed", async () => {
+  const { sut, usageReader, clock } = makeSUT();
+  await sut.sampleUsage();
+  clock.time = THE_USAGE_INTERVAL - 1;
+
+  const read = await sut.sampleUsage();
+
+  expect([read, usageReader.messages]).toEqual([false, ["read"]]);
+});
+
 function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();
