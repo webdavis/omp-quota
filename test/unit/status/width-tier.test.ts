@@ -1,0 +1,12 @@
+import { expect, test } from "bun:test";
+import { widthTierOf } from "../../../src/status/width-tier.ts";
+import {
+  A_WIDE_PANE,
+  TOO_NARROW_FOR_COUNTDOWNS,
+  TOO_NARROW_FOR_TIER_NAMES,
+  TOO_NARROW_FOR_USAGE,
+} from "../../helpers/pane-widths.ts";
+
+test("a wide pane gives the full tier", () => {
+  expect(widthTierOf(A_WIDE_PANE)).toBe("full");
+});
