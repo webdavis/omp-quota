@@ -1,0 +1,32 @@
+import type { ContextReader } from "../readings/context-reader.ts";
+import type { ContextReading } from "../readings/snapshot.ts";
+
+export interface ContextModel {
+  contextWindow: number | null;
+  cost?: { longContext?: { inputThreshold?: number } };
+}
+
+export interface ContextSource {
+  model: ContextModel | undefined;
+  getContextUsage(): { tokens: number; percent: number; contextWindow: number } | undefined;
+}
+
+export interface OmpContext {
+  main: () => ContextSource;
+  agent: (agentId: string) => ContextSource | undefined;
+  ceilingPercentOf: (model: ContextModel) => number | null;
+}
+
+export class OmpContextReader implements ContextReader {
+  constructor(private readonly omp: OmpContext) {}
+
+  read(agentId: string | undefined): ContextReading | undefined {
+    const source = this.omp.main();
+    const usage = source.getContextUsage()!;
+    return {
+      tokens: usage.tokens,
+      percentOfWindow: usage.percent,
+      ceilingPercentOfWindow: this.omp.ceilingPercentOf(source.model!) ?? "off",
+    };
+  }
+}
