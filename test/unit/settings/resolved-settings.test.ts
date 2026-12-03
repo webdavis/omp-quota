@@ -14,3 +14,13 @@ test("resolves to a stored value", () => {
     showLongWindowsAt: 0,
   });
 });
+
+test("resolves to the default, with a notice, for a value out of range", () => {
+  expect(resolvedSettingsOf({ alertAt: 101, warnAt: "high" })).toEqual({
+    ...DEFAULTS,
+    notices: [
+      "omp-quota: warnAt must be a number from 0 to 100, so 80 is used.",
+      "omp-quota: alertAt must be a number from 0 to 100, so 95 is used.",
+    ],
+  });
+});
