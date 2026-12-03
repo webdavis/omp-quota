@@ -1,0 +1,145 @@
+import { expect, test } from "bun:test";
+import { UsageStatusPart } from "../../../src/usage/usage-status-part.ts";
+import { aLongWindow, aShortWindow, aSnapshot, aUsage } from "../../helpers/a-snapshot.ts";
+import {
+  TOO_NARROW_FOR_COUNTDOWNS,
+  TOO_NARROW_FOR_TIER_NAMES,
+  TOO_NARROW_FOR_USAGE,
+} from "../../helpers/pane-widths.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { A_DAY, AN_HOUR, THE_STALE_AGE } from "../../helpers/usage-times.ts";
+
+test("says nothing with no usage reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot())).toEqual([]);
+});
+
+test("shows a long window past its show point as its id and percent", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([{ text: "7d 45%" }]);
+});
+
+test("hides a long window under its show point", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.29 })]) }))).toEqual([]);
+});
+
+test("holds a short window to the short show point", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aShortWindow({ usedFraction: 0.45 })]) }))).toEqual([]);
+});
+
+test("labels a window that has a tier with the tier's name", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]) }))).toEqual([
+    { text: "Fable 62%" },
+  ]);
+});
+
+test("cuts a tier's name to its first letter on a pane too narrow for names", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        columns: TOO_NARROW_FOR_TIER_NAMES,
+        usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]),
+      }),
+    ),
+  ).toEqual([{ text: "F 62%" }]);
+});
+
+test("shows one countdown after windows that share a reset", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        usage: aUsage([
+          aLongWindow({ resetsAt: 3 * A_DAY }),
+          aLongWindow({ tier: "fable", usedFraction: 0.62, resetsAt: 3 * A_DAY }),
+        ]),
+      }),
+    ),
+  ).toEqual([{ text: "7d 45%" }, { text: "Fable 62%" }, { text: "\uf1da 3d", tone: "dim" }]);
+});
+
+test("shows each countdown for windows with different resets", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({ usage: aUsage([aShortWindow({ resetsAt: 2 * AN_HOUR }), aLongWindow({ resetsAt: 3 * A_DAY })]) }),
+    ),
+  ).toEqual([
+    { text: "5h 60%" },
+    { text: "\uf1da 2h", tone: "dim" },
+    { text: "7d 45%" },
+    { text: "\uf1da 3d", tone: "dim" },
+  ]);
+});
+
+test("drops the countdown on a pane too narrow for it", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({ columns: TOO_NARROW_FOR_COUNTDOWNS, usage: aUsage([aLongWindow({ resetsAt: 3 * A_DAY })]) }),
+    ),
+  ).toEqual([{ text: "7d 45%" }]);
+});
+
+test("says nothing on a pane too narrow for usage", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_USAGE, usage: aUsage([aLongWindow()]) }))).toEqual([]);
+});
+
+test("keeps the two windows nearest their limit when three show", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        usage: aUsage([
+          aLongWindow({ id: "a", usedFraction: 0.7 }),
+          aLongWindow({ id: "b", usedFraction: 0.4 }),
+          aLongWindow({ id: "c", usedFraction: 0.5 }),
+        ]),
+      }),
+    ),
+  ).toEqual([{ text: "a 70%" }, { text: "c 50%" }]);
+});
+
+test("dims a stale reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: THE_STALE_AGE, usage: aUsage([aLongWindow()]) }))).toEqual([
+    { text: "7d 45%", tone: "dim" },
+  ]);
+});
+
+test("drops a window whose reset has passed since the reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: 2 * AN_HOUR, usage: aUsage([aLongWindow({ resetsAt: AN_HOUR })]) }))).toEqual([]);
+});
+
+test("takes the tone of each window's share", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.8 })]) }))).toEqual([
+    { text: "7d 80%", tone: "warning" },
+  ]);
+});
+
+function makeSUT() {
+  const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
+  trackForMemoryLeaks(sut, "UsageStatusPart");
+  return sut;
+}
