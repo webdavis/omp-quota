@@ -5,6 +5,7 @@ export class ReadingsStub implements Readings {
   latestContext: ContextReading | undefined;
   latestUsage: UsageReading | undefined;
   openWaits: Wait[] = [];
+  lastUsageError: UsageError | undefined;
 
   context(): ContextReading | undefined {
     return this.latestContext;
@@ -19,7 +20,7 @@ export class ReadingsStub implements Readings {
   }
 
   usageError(): UsageError | undefined {
-    return undefined;
+    return this.lastUsageError;
   }
 
   viewedAgent(): string | undefined {

@@ -10,7 +10,7 @@ export class QuotaCommand {
   ) {}
 
   text(): string {
-    return [this.contextLine(), this.usageLine()].join("\n");
+    return [this.contextLine(), this.usageLine(), ...this.errorLines()].join("\n");
   }
 
   private contextLine(): string {
@@ -34,5 +34,10 @@ export class QuotaCommand {
 
   private ageOf(at: number): string {
     return `${Math.floor((this.clock.now() - at) / A_MINUTE)}m ago`;
+  }
+
+  private errorLines(): string[] {
+    const error = this.readings.usageError();
+    return error ? [`last usage error: ${error.message}, ${this.ageOf(error.at)}`] : [];
   }
 }
