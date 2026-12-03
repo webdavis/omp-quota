@@ -99,6 +99,27 @@ test("shows what was last read with /quota", async () => {
   expect(omp.notifications[0]).toStartWith("context: 170000 tokens");
 });
 
+test("listens for every event the design names", () => {
+  const { omp } = makeSUT();
+
+  expect([...omp.events].sort()).toEqual(
+    [
+      "agent_view_changed",
+      "auto_compaction_end",
+      "auto_retry_end",
+      "auto_retry_start",
+      "plan_review_requested",
+      "plan_review_resolved",
+      "session_compact",
+      "session_start",
+      "session_switch",
+      "tool_approval_requested",
+      "tool_approval_resolved",
+      "turn_end",
+    ].sort(),
+  );
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
