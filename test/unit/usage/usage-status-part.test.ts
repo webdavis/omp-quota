@@ -54,6 +54,21 @@ test("cuts a tier's name to its first letter on a pane too narrow for names", ()
   ).toEqual([{ text: "F 62%" }]);
 });
 
+test("shows one countdown after windows that share a reset", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        usage: aUsage([
+          aLongWindow({ resetsAt: 3 * A_DAY }),
+          aLongWindow({ tier: "fable", usedFraction: 0.62, resetsAt: 3 * A_DAY }),
+        ]),
+      }),
+    ),
+  ).toEqual([{ text: "7d 45%" }, { text: "Fable 62%" }, { text: "\uf1da 3d", tone: "dim" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");

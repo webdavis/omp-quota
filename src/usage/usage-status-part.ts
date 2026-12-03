@@ -3,8 +3,10 @@ import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { type WidthTier, widthTierOf } from "../status/width-tier.ts";
+import { countdownTo } from "./countdown.ts";
 
 const A_DAY = 86_400_000;
+const RESET_ICON = "\uf1da";
 
 export interface ShowPoints {
   long: number;
@@ -17,15 +19,16 @@ export class UsageStatusPart implements StatusPart {
     private readonly showAt: ShowPoints,
   ) {}
 
-  render({ usage, columns }: Snapshot): StatusPiece[] {
+  render({ usage, now, columns }: Snapshot): StatusPiece[] {
     const tier = widthTierOf(columns);
     if (!usage) return [];
-    return usage.windows
-      .filter((window) => this.isPastItsShowPoint(window))
-      .map((window) => {
-        const figure = shareFigureOf(window.usedFraction * 100, this.points);
-        return { text: `${labelOf(window, tier)} ${figure.text}` };
-      });
+    const shown = usage.windows.filter((window) => this.isPastItsShowPoint(window));
+    return shown.flatMap((window, index) => {
+      const figure = shareFigureOf(window.usedFraction * 100, this.points);
+      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}` };
+      const countdown = index === shown.length - 1 && window.resetsAt ? countdownTo(window.resetsAt, now) : undefined;
+      return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" }] : [piece];
+    });
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {
