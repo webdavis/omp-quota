@@ -11,6 +11,15 @@ test("shows new pieces", () => {
   expect(inner.messages).toEqual([{ show: [{ text: "ctx 34%" }] }]);
 });
 
+test("holds back pieces it already shows", () => {
+  const { sut, inner } = makeSUT();
+  sut.show([{ text: "ctx 34%" }]);
+
+  sut.show([{ text: "ctx 34%" }]);
+
+  expect(inner.messages).toEqual([{ show: [{ text: "ctx 34%" }] }]);
+});
+
 function makeSUT() {
   const inner = new StatusSurfaceSpy();
   const sut = new ChangedOnlyStatusSurface(inner);
