@@ -5,6 +5,7 @@ import type { ContextReading, UsageReading, Wait } from "./snapshot.ts";
 export class ReadingsStore implements Readings, Recorder {
   private latestContext: ContextReading | undefined;
   private latestUsage: UsageReading | undefined;
+  private readonly open = new Map<string, Wait>();
 
   context(): ContextReading | undefined {
     return this.latestContext;
@@ -15,7 +16,11 @@ export class ReadingsStore implements Readings, Recorder {
   }
 
   waits(): Wait[] {
-    return [];
+    return [...this.open.values()];
+  }
+
+  openWait(key: string, wait: Wait): void {
+    this.open.set(key, wait);
   }
 
   recordContext(reading: ContextReading | undefined): void {

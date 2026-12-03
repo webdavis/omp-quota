@@ -25,6 +25,14 @@ test("gives the usage reading it recorded, with its time", () => {
   expect(sut.usage()).toEqual(aUsage([aLongWindow()], 42));
 });
 
+test("gives a wait it opened, with the time it began", () => {
+  const sut = makeSUT();
+
+  sut.openWait("approval", { kind: "approval", since: 7 });
+
+  expect(sut.waits()).toEqual([{ kind: "approval", since: 7 }]);
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");
