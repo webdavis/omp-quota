@@ -22,7 +22,7 @@ export class UsageStatusPart implements StatusPart {
       .filter((window) => this.isPastItsShowPoint(window))
       .map((window) => {
         const figure = shareFigureOf(window.usedFraction * 100, this.points);
-        return { text: `${window.id} ${figure.text}` };
+        return { text: `${labelOf(window)} ${figure.text}` };
       });
   }
 
@@ -30,4 +30,8 @@ export class UsageStatusPart implements StatusPart {
     const showAt = window.durationMilliseconds >= A_DAY ? this.showAt.long : this.showAt.short;
     return window.usedFraction * 100 >= showAt;
   }
+}
+
+function labelOf(window: UsageWindow): string {
+  return window.tier ? window.tier[0].toUpperCase() + window.tier.slice(1) : window.id;
 }

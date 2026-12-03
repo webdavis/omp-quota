@@ -33,6 +33,14 @@ test("holds a short window to the short show point", () => {
   expect(sut.render(aSnapshot({ usage: aUsage([aShortWindow({ usedFraction: 0.45 })]) }))).toEqual([]);
 });
 
+test("labels a window that has a tier with the tier's name", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]) }))).toEqual([
+    { text: "Fable 62%" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
