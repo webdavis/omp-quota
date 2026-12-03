@@ -1,0 +1,18 @@
+import { expect, test } from "bun:test";
+import { ContextStatusPart } from "../../../src/context/context-status-part.ts";
+import { aContext, aSnapshot } from "../../helpers/a-snapshot.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("says the share of the ceiling", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: 50 }) }))).toEqual([
+    { text: "ctx 34%" },
+  ]);
+});
+
+function makeSUT() {
+  const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
+  trackForMemoryLeaks(sut, "ContextStatusPart");
+  return sut;
+}
