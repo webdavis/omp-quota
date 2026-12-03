@@ -10,6 +10,14 @@ test("says nothing with no open wait", () => {
   expect(sut.render(aSnapshot())).toEqual([]);
 });
 
+test("shows how long an approval has waited", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: 3 * A_MINUTE + 1, waits: [{ kind: "approval", since: 0 }] }))).toEqual([
+    { text: "? 3m", tone: "warning" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new AttentionStatusPart();
   trackForMemoryLeaks(sut, "AttentionStatusPart");
