@@ -53,6 +53,14 @@ test("leaves no dot for a part that says nothing", () => {
   expect(surface.messages).toEqual([{ show: [{ text: "ctx 34%" }] }]);
 });
 
+test("clears the status when no part says anything", () => {
+  const { sut, surface } = makeSUT();
+
+  sut.refresh();
+
+  expect(surface.messages).toEqual(["clear"]);
+});
+
 function makeSUT(parts: StatusPartSpy[] = [new StatusPartSpy()]) {
   const readings = new ReadingsStub();
   const clock = new ClockStub();

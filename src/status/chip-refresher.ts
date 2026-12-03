@@ -25,6 +25,7 @@ export class ChipRefresher {
       waits: this.readings.waits(),
     };
     const spoken = this.parts.map((part) => part.render(snapshot)).filter((pieces) => pieces.length > 0);
+    if (spoken.length === 0) return this.surface.clear();
     this.surface.show(spoken.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces])));
   }
 }
