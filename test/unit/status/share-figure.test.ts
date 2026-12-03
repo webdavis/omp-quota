@@ -14,3 +14,7 @@ test("a share at the warn point has the warning tone", () => {
 test("a share at the alert point has the error tone", () => {
   expect(shareFigureOf(95, POINTS).tone).toBe("error");
 });
+
+test("an alert's figure ends with an exclamation mark", () => {
+  expect(shareFigureOf(95, POINTS).text).toBe("95%!");
+});
