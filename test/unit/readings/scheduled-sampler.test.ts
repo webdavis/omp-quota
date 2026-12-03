@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { ScheduledSampler } from "../../../src/readings/scheduled-sampler.ts";
+import { aContext, aLongWindow } from "../../helpers/a-snapshot.ts";
+import { ClockStub } from "../../helpers/clock-stub.ts";
+import { ContextReaderSpy } from "../../helpers/context-reader-spy.ts";
+import { RecorderSpy } from "../../helpers/recorder-spy.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { UsageReaderSpy } from "../../helpers/usage-reader-spy.ts";
+import { THE_USAGE_INTERVAL } from "../../helpers/usage-times.ts";
+
+test("init does not message its collaborators", () => {
+  const { contextReader, usageReader, store } = makeSUT();
+
+  expect([contextReader.messages, usageReader.messages, store.messages]).toEqual([[], [], []]);
+});
+
+function makeSUT() {
+  const contextReader = new ContextReaderSpy();
+  const usageReader = new UsageReaderSpy();
+  const store = new RecorderSpy();
+  const clock = new ClockStub();
+  const sut = new ScheduledSampler(contextReader, usageReader, store, clock);
+  for (const [instance, name] of [
+    [sut, "ScheduledSampler"],
+    [contextReader, "ContextReaderSpy"],
+    [usageReader, "UsageReaderSpy"],
+    [store, "RecorderSpy"],
+    [clock, "ClockStub"],
+  ] as const)
+    trackForMemoryLeaks(instance, name);
+  return { sut, contextReader, usageReader, store, clock };
+}
