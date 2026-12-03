@@ -90,6 +90,15 @@ test("follows the agent on screen, and shows a dash for one it cannot read", asy
   expect(omp.statuses).toEqual(["ctx 34%", "ctx –"]);
 });
 
+test("shows what was last read with /quota", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("turn_end");
+
+  await omp.runCommand("quota");
+
+  expect(omp.notifications[0]).toStartWith("context: 170000 tokens");
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(

@@ -18,6 +18,7 @@ import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts"
 import { OmpSettings } from "./settings/omp-settings.ts";
 import { OmpStatusSurface } from "./status/omp-status-surface.ts";
 import { ProcessPane } from "./status/process-pane.ts";
+import { QuotaCommand } from "./command/quota-command.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { ScheduledSampler } from "./readings/scheduled-sampler.ts";
 import { SystemClock } from "./readings/system-clock.ts";
@@ -154,6 +155,12 @@ export function quotaWith(
       update();
     }),
   );
+
+  const command = new QuotaCommand(store, clock);
+  omp.registerCommand("quota", {
+    description: "Show what omp-quota last read: context, usage and the last usage error",
+    handler: async (_args, ctx) => ctx.ui.notify(command.text(), "info"),
+  });
 }
 
 export default async function quota(omp: ExtensionAPI): Promise<void> {
