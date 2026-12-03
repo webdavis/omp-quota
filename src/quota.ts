@@ -1,4 +1,9 @@
-import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
+import type {
+  AgentViewChangedEvent,
+  AutoRetryStartEvent,
+  ExtensionAPI,
+  ExtensionContext,
+} from "@oh-my-pi/pi-coding-agent";
 import type { ResolvedSettings } from "./settings/resolved-settings.ts";
 import type { Wait } from "./readings/snapshot.ts";
 import { ActiveAccountUsageReader } from "./usage/active-account-usage-reader.ts";
@@ -126,6 +131,21 @@ export function quotaWith(
     kind: "plan review",
     since: clock.now(),
   }));
+
+  omp.on(
+    "auto_retry_start",
+    acting(({ attempt, maxAttempts }: AutoRetryStartEvent) => {
+      store.openWait("retry", { kind: "retry", attempt, maxAttempts });
+      refresher.refresh();
+    }),
+  );
+  omp.on(
+    "auto_retry_end",
+    acting(() => {
+      store.closeWait("retry");
+      refresher.refresh();
+    }),
+  );
 }
 
 export default async function quota(omp: ExtensionAPI): Promise<void> {

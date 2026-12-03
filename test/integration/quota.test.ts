@@ -71,6 +71,16 @@ test("shows a plan review that waits on the owner", async () => {
   expect(omp.statuses.at(-1)).toBe("? 0m · ctx 34%");
 });
 
+test("shows a retry's attempt and limit until it ends", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("turn_end");
+
+  await omp.emit("auto_retry_start", { attempt: 2, maxAttempts: 5 });
+  await omp.emit("auto_retry_end");
+
+  expect(omp.statuses).toEqual(["ctx 34%", "↻ 2/5 · ctx 34%", "ctx 34%"]);
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
