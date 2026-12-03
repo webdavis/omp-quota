@@ -8,3 +8,7 @@ test("the main agent's copy acts in the TUI", () => {
 test("a subagent's copy does not act", () => {
   expect(isActingCopy("sub", true)).toBe(false);
 });
+
+test("no copy acts without a UI", () => {
+  expect(isActingCopy("main", false)).toBe(false);
+});
