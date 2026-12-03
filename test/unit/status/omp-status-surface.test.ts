@@ -27,6 +27,14 @@ test("clears the status", () => {
   expect(ui.messages).toEqual([{ setStatus: ["omp-quota", undefined] }]);
 });
 
+test("shows a warning", () => {
+  const { sut, ui } = makeSUT();
+
+  sut.warn("omp-quota: couldn't read usage: offline");
+
+  expect(ui.messages).toEqual([{ notify: ["omp-quota: couldn't read usage: offline", "warning"] }]);
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const sut = new OmpStatusSurface(() => ui);
