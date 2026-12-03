@@ -7,6 +7,6 @@ export class OmpSettings {
   constructor(private readonly store: PluginSettingsStore) {}
 
   async resolve(cwd: string): Promise<ResolvedSettings> {
-    return resolvedSettingsOf(await this.store.read(PLUGIN, cwd));
+    return resolvedSettingsOf(await this.store.read(PLUGIN, cwd).catch(() => ({})));
   }
 }

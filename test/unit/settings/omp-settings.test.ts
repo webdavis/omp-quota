@@ -12,6 +12,13 @@ test("resolves what omp has stored for this plugin in the project it is given", 
   expect([store.messages, settings.warnAt]).toEqual([[["@webdavis/omp-quota", "/a/project"]], 70]);
 });
 
+test("resolves the defaults when omp's settings cannot be read", async () => {
+  const { sut, store } = makeSUT();
+  store.cannotBeRead();
+
+  expect((await sut.resolve("/a/project")).warnAt).toBe(80);
+});
+
 function makeSUT() {
   const store = new PluginSettingsStoreSpy();
   const sut = new OmpSettings(store);
