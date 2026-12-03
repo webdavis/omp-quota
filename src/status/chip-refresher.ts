@@ -15,6 +15,13 @@ export class ChipRefresher {
   ) {}
 
   refresh(): void {
-    for (const part of this.parts) part.render({ now: 0, columns: 0, waits: [] });
+    const snapshot = {
+      now: this.clock.now(),
+      columns: this.pane.columns(),
+      context: this.readings.context(),
+      usage: this.readings.usage(),
+      waits: this.readings.waits(),
+    };
+    for (const part of this.parts) part.render(snapshot);
   }
 }

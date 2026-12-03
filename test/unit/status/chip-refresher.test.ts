@@ -14,6 +14,29 @@ test("init does not message its collaborators", () => {
   expect([surface.messages, parts[0].messages]).toEqual([[], []]);
 });
 
+test("hands each part the time, the width and the readings", () => {
+  const { sut, readings, clock, pane, parts } = makeSUT();
+  clock.time = 9;
+  pane.width = 120;
+  readings.latestContext = aContext();
+  readings.latestUsage = aUsage([aLongWindow()]);
+  readings.openWaits = [{ kind: "approval", since: 1 }];
+
+  sut.refresh();
+
+  expect(parts[0].messages).toEqual([
+    {
+      render: {
+        now: 9,
+        columns: 120,
+        context: aContext(),
+        usage: aUsage([aLongWindow()]),
+        waits: [{ kind: "approval", since: 1 }],
+      },
+    },
+  ]);
+});
+
 function makeSUT(parts: StatusPartSpy[] = [new StatusPartSpy()]) {
   const readings = new ReadingsStub();
   const clock = new ClockStub();
