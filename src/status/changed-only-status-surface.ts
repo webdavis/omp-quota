@@ -3,6 +3,7 @@ import type { StatusSurface } from "./status-surface.ts";
 
 export class ChangedOnlyStatusSurface implements StatusSurface {
   private shown: string | undefined;
+  private readonly warned = new Set<string>();
 
   constructor(private readonly inner: StatusSurface) {}
 
@@ -20,6 +21,8 @@ export class ChangedOnlyStatusSurface implements StatusSurface {
   }
 
   warn(message: string): void {
+    if (this.warned.has(message)) return;
+    this.warned.add(message);
     this.inner.warn(message);
   }
 }

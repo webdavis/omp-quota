@@ -31,6 +31,15 @@ test("clears only once, and shows again after a clear", () => {
   expect(inner.messages).toEqual([{ show: [{ text: "ctx 34%" }] }, "clear", { show: [{ text: "ctx 34%" }] }]);
 });
 
+test("shows a repeated warning once", () => {
+  const { sut, inner } = makeSUT();
+
+  sut.warn("omp-quota: couldn't read usage: offline");
+  sut.warn("omp-quota: couldn't read usage: offline");
+
+  expect(inner.messages).toEqual([{ warn: "omp-quota: couldn't read usage: offline" }]);
+});
+
 function makeSUT() {
   const inner = new StatusSurfaceSpy();
   const sut = new ChangedOnlyStatusSurface(inner);
