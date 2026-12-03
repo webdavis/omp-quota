@@ -11,6 +11,14 @@ test("sets the status under the extension's key, with a space between pieces", (
   expect(ui.messages).toEqual([{ setStatus: ["omp-quota", "ctx 34% 7d 45%"] }]);
 });
 
+test("shows a piece with a tone in that theme colour", () => {
+  const { sut, ui } = makeSUT();
+
+  sut.show([{ text: "ctx 95%!", tone: "error" }]);
+
+  expect(ui.messages).toEqual([{ setStatus: ["omp-quota", "<error>ctx 95%!</error>"] }]);
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const sut = new OmpStatusSurface(() => ui);
