@@ -146,6 +146,14 @@ export function quotaWith(
       refresher.refresh();
     }),
   );
+
+  omp.on(
+    "agent_view_changed",
+    acting(({ agentId }: AgentViewChangedEvent) => {
+      store.view(agentId);
+      update();
+    }),
+  );
 }
 
 export default async function quota(omp: ExtensionAPI): Promise<void> {

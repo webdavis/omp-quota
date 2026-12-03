@@ -81,6 +81,15 @@ test("shows a retry's attempt and limit until it ends", async () => {
   expect(omp.statuses).toEqual(["ctx 34%", "↻ 2/5 · ctx 34%", "ctx 34%"]);
 });
 
+test("follows the agent on screen, and shows a dash for one it cannot read", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("turn_end");
+
+  await omp.emit("agent_view_changed", { agentId: "0-Parked" });
+
+  expect(omp.statuses).toEqual(["ctx 34%", "ctx –"]);
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
