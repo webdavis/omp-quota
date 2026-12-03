@@ -11,6 +11,14 @@ test("says the share of the ceiling", () => {
   ]);
 });
 
+test("says the share of the window when there is no ceiling", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: "off" }) }))).toEqual([
+    { text: "ctx 17%" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
   trackForMemoryLeaks(sut, "ContextStatusPart");

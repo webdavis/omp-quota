@@ -7,8 +7,11 @@ export class ContextStatusPart implements StatusPart {
   constructor(private readonly points: SharePoints) {}
 
   render({ context }: Snapshot): StatusPiece[] {
-    if (!context || typeof context.ceilingPercentOfWindow !== "number") return [];
-    const share = (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
+    if (!context || context.ceilingPercentOfWindow === "unreadable") return [];
+    const share =
+      context.ceilingPercentOfWindow === "off"
+        ? context.percentOfWindow
+        : (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
     return [{ text: `ctx ${shareFigureOf(share, this.points).text}` }];
   }
 }
