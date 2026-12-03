@@ -1,0 +1,39 @@
+{
+  "name": "@webdavis/omp-quota",
+  "version": "0.0.0",
+  "description": "Show context use, subscription usage and waits as one chip in omp's status line.",
+  "keywords": [
+    "omp",
+    "oh-my-pi",
+    "omp-plugin",
+    "omp-extension",
+    "statusline"
+  ],
+  "license": "MIT",
+  "author": "Stephen A. Davis (https://github.com/webdavis)",
+  "homepage": "https://github.com/webdavis/omp-quota#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webdavis/omp-quota.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webdavis/omp-quota/issues"
+  },
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "bun test test/unit test/integration --timeout=50",
+    "typechecker": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "bun run test && bun run typechecker && bun run format:check"
+  },
+  "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "19.4.1",
+    "@types/bun": "^1.4.5",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}
