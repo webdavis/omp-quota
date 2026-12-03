@@ -17,6 +17,14 @@ test("gives the context reading it recorded", () => {
   expect(sut.context()).toEqual(aContext());
 });
 
+test("gives the usage reading it recorded, with its time", () => {
+  const sut = makeSUT();
+
+  sut.recordUsage(aUsage([aLongWindow()], 42));
+
+  expect(sut.usage()).toEqual(aUsage([aLongWindow()], 42));
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");
