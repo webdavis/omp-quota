@@ -22,7 +22,7 @@ export class UsageStatusPart implements StatusPart {
   render({ usage, now, columns }: Snapshot): StatusPiece[] {
     const tier = widthTierOf(columns);
     if (!usage || tier === "no usage") return [];
-    const shown = usage.windows.filter((window) => this.isPastItsShowPoint(window));
+    const shown = theTwoNearestTheirLimit(usage.windows.filter((window) => this.isPastItsShowPoint(window)));
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}` };
@@ -45,4 +45,9 @@ function labelOf(window: UsageWindow, tier: WidthTier): string {
   if (!window.tier) return window.id;
   const initial = window.tier[0].toUpperCase();
   return tier === "full" ? initial + window.tier.slice(1) : initial;
+}
+
+function theTwoNearestTheirLimit(windows: UsageWindow[]): UsageWindow[] {
+  const nearest = [...windows].sort((a, b) => b.usedFraction - a.usedFraction).slice(0, 2);
+  return windows.filter((window) => nearest.includes(window));
 }

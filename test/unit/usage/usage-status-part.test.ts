@@ -100,6 +100,22 @@ test("says nothing on a pane too narrow for usage", () => {
   expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_USAGE, usage: aUsage([aLongWindow()]) }))).toEqual([]);
 });
 
+test("keeps the two windows nearest their limit when three show", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        usage: aUsage([
+          aLongWindow({ id: "a", usedFraction: 0.7 }),
+          aLongWindow({ id: "b", usedFraction: 0.4 }),
+          aLongWindow({ id: "c", usedFraction: 0.5 }),
+        ]),
+      }),
+    ),
+  ).toEqual([{ text: "a 70%" }, { text: "c 50%" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
