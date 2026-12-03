@@ -1,6 +1,8 @@
 import type { Clock } from "../readings/clock.ts";
 import type { Readings } from "../readings/readings.ts";
 
+const A_MINUTE = 60_000;
+
 export class QuotaCommand {
   constructor(
     private readonly readings: Readings,
@@ -14,16 +16,23 @@ export class QuotaCommand {
   private contextLine(): string {
     const context = this.readings.context();
     if (!context) return "context: not read yet";
-    const ceiling: string =
+    const ceiling =
       typeof context.ceilingPercentOfWindow === "number"
         ? `compaction at ${context.ceilingPercentOfWindow}%`
         : `compaction ceiling ${context.ceilingPercentOfWindow}`;
-    return `context: ${context.tokens} tokens, ${context.percentOfWindow}% of the window, ${ceiling}`;
+    return `context: ${context.tokens} tokens, ${Math.round(context.percentOfWindow)}% of the window, ${ceiling}`;
   }
 
   private usageLine(): string {
     const usage = this.readings.usage();
     if (!usage) return "usage: not read yet";
-    return "usage: ";
+    const windows = usage.windows.map(
+      (window) => `${window.tier ?? window.id} ${Math.round(window.usedFraction * 100)}%`,
+    );
+    return `usage: ${windows.join(", ") || "no windows"}, read ${this.ageOf(usage.readAt)}`;
+  }
+
+  private ageOf(at: number): string {
+    return `${Math.floor((this.clock.now() - at) / A_MINUTE)}m ago`;
   }
 }
