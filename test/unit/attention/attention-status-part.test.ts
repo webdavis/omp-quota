@@ -26,6 +26,14 @@ test("shows how long a plan review has waited", () => {
   ]);
 });
 
+test("shows a retry's attempt and limit", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ waits: [{ kind: "retry", attempt: 2, maxAttempts: 5 }] }))).toEqual([
+    { text: "↻ 2/5", tone: "warning" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new AttentionStatusPart();
   trackForMemoryLeaks(sut, "AttentionStatusPart");
