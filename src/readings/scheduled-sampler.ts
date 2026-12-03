@@ -2,7 +2,7 @@ import type { Clock } from "./clock.ts";
 import type { ContextReader } from "./context-reader.ts";
 import type { Recorder } from "./recorder.ts";
 import type { UsageReader } from "./usage-reader.ts";
-import { usageReadIsDue } from "../usage/usage-schedule.ts";
+import { usageReadIsDue } from "./usage-schedule.ts";
 
 export class ScheduledSampler {
   constructor(

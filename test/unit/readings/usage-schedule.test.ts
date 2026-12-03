@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { usageReadIsDue } from "../../../src/usage/usage-schedule.ts";
+import { usageReadIsDue } from "../../../src/readings/usage-schedule.ts";
 import { THE_USAGE_INTERVAL } from "../../helpers/usage-times.ts";
 
 test("a usage read is due when none was made", () => {
