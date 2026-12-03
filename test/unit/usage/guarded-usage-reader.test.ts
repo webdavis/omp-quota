@@ -12,6 +12,15 @@ test("passes windows through", async () => {
   expect(await sut.read()).toEqual([aLongWindow()]);
 });
 
+test("warns about a failed read and passes the failure on", async () => {
+  const { sut, inner, surface } = makeSUT();
+  inner.failure = new Error("offline");
+
+  const failure = await sut.read().catch((error: Error) => error.message);
+
+  expect([failure, surface.messages]).toEqual(["offline", [{ warn: "omp-quota: couldn't read usage: offline" }]]);
+});
+
 function makeSUT() {
   const inner = new UsageReaderSpy();
   const surface = new StatusSurfaceSpy();

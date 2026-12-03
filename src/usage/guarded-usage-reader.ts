@@ -9,6 +9,11 @@ export class GuardedUsageReader implements UsageReader {
   ) {}
 
   async read(): Promise<UsageWindow[] | undefined> {
-    return this.inner.read();
+    try {
+      return await this.inner.read();
+    } catch (error) {
+      this.surface.warn(`omp-quota: couldn't read usage: ${error instanceof Error ? error.message : error}`);
+      throw error;
+    }
   }
 }
