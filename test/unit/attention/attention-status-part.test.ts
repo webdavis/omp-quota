@@ -18,6 +18,14 @@ test("shows how long an approval has waited", () => {
   ]);
 });
 
+test("shows how long a plan review has waited", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: A_MINUTE, waits: [{ kind: "plan review", since: 0 }] }))).toEqual([
+    { text: "? 1m", tone: "warning" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new AttentionStatusPart();
   trackForMemoryLeaks(sut, "AttentionStatusPart");

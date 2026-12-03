@@ -13,5 +13,5 @@ export class AttentionStatusPart implements StatusPart {
 type OwnerWait = Extract<Wait, { since: number }>;
 
 function isOnTheOwner(w: Wait): w is OwnerWait {
-  return w.kind === "approval";
+  return w.kind !== "retry";
 }
