@@ -10,3 +10,7 @@ import {
 test("a wide pane gives the full tier", () => {
   expect(widthTierOf(A_WIDE_PANE)).toBe("full");
 });
+
+test("a pane just under the full width cuts tier names", () => {
+  expect(widthTierOf(TOO_NARROW_FOR_TIER_NAMES)).toBe("short names");
+});
