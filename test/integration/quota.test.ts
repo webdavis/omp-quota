@@ -20,6 +20,16 @@ test("shows the chip and refreshes it every five seconds once the session starts
   expect([omp.statuses, omp.intervals]).toEqual([["ctx 34%"], [5_000]]);
 });
 
+test("a subagent's copy sets no status and starts no timer", async () => {
+  const { omp } = makeSUT();
+  omp.agentKind = "sub";
+
+  await omp.emit("session_start");
+  await omp.emit("turn_end");
+
+  expect([omp.statuses, omp.intervals]).toEqual([[], []]);
+});
+
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   const omp = new OmpSpy();
   quotaWith(
