@@ -28,6 +28,7 @@
     "typechecker": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:omp": "bun test test/omp",
     "verify": "bun run test && bun run typechecker && bun run format:check"
   },
   "devDependencies": {
