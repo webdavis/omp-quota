@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { ActiveAccountUsageReader } from "../../../src/usage/active-account-usage-reader.ts";
+import { aLongWindow } from "../../helpers/a-snapshot.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { AccountsStub, UsageReportsStub } from "../../helpers/usage-reports-stub.ts";
+
+const FIRST = [aLongWindow({ usedFraction: 0.4 })];
+const SECOND = [aLongWindow({ usedFraction: 0.7 })];
+
+test("gives the report of the account in use", async () => {
+  const { sut, reports, accounts } = makeSUT();
+  reports.reports = [
+    { credentialId: 1, windows: FIRST },
+    { credentialId: 2, windows: SECOND },
+  ];
+  accounts.accounts = [
+    { credentialId: 1, active: false },
+    { credentialId: 2, active: true },
+  ];
+
+  expect(await sut.read()).toEqual(SECOND);
+});
+
+function makeSUT() {
+  const reports = new UsageReportsStub();
+  const accounts = new AccountsStub();
+  const sut = new ActiveAccountUsageReader(reports, accounts);
+  trackForMemoryLeaks(sut, "ActiveAccountUsageReader");
+  trackForMemoryLeaks(reports, "UsageReportsStub");
+  trackForMemoryLeaks(accounts, "AccountsStub");
+  return { sut, reports, accounts };
+}
