@@ -3,6 +3,8 @@ import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 
+const A_DAY = 86_400_000;
+
 export interface ShowPoints {
   long: number;
   short: number;
@@ -25,6 +27,7 @@ export class UsageStatusPart implements StatusPart {
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {
-    return window.usedFraction * 100 >= this.showAt.long;
+    const showAt = window.durationMilliseconds >= A_DAY ? this.showAt.long : this.showAt.short;
+    return window.usedFraction * 100 >= showAt;
   }
 }

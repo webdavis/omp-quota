@@ -27,6 +27,12 @@ test("hides a long window under its show point", () => {
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.29 })]) }))).toEqual([]);
 });
 
+test("holds a short window to the short show point", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aShortWindow({ usedFraction: 0.45 })]) }))).toEqual([]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
