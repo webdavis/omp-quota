@@ -43,6 +43,16 @@ test("forgets a closed wait", () => {
   expect(sut.waits()).toEqual([]);
 });
 
+test("keeps a usage error beside the last good reading", () => {
+  const sut = makeSUT();
+
+  sut.recordUsage(aUsage([aLongWindow()], 42));
+
+  sut.recordUsageError({ message: "offline", at: 60 });
+
+  expect([sut.usage(), sut.usageError()]).toEqual([aUsage([aLongWindow()], 42), { message: "offline", at: 60 }]);
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");

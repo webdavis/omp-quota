@@ -28,3 +28,8 @@ export interface Snapshot {
   usage?: UsageReading;
   waits: Wait[];
 }
+
+export interface UsageError {
+  message: string;
+  at: number;
+}
