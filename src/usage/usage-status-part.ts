@@ -4,6 +4,7 @@ import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { type WidthTier, widthTierOf } from "../status/width-tier.ts";
 import { countdownTo } from "./countdown.ts";
+import { isStale } from "./staleness.ts";
 
 const A_DAY = 86_400_000;
 const RESET_ICON = "\uf1da";
@@ -22,10 +23,11 @@ export class UsageStatusPart implements StatusPart {
   render({ usage, now, columns }: Snapshot): StatusPiece[] {
     const tier = widthTierOf(columns);
     if (!usage || tier === "no usage") return [];
+    const stale = isStale(now, usage.readAt);
     const shown = theTwoNearestTheirLimit(usage.windows.filter((window) => this.isPastItsShowPoint(window)));
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
-      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}` };
+      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : undefined };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
       const countdown =
         tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined

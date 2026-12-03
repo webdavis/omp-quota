@@ -116,6 +116,14 @@ test("keeps the two windows nearest their limit when three show", () => {
   ).toEqual([{ text: "a 70%" }, { text: "c 50%" }]);
 });
 
+test("dims a stale reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: THE_STALE_AGE, usage: aUsage([aLongWindow()]) }))).toEqual([
+    { text: "7d 45%", tone: "dim" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
