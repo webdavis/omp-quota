@@ -29,7 +29,7 @@ export class UsageStatusPart implements StatusPart {
     );
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
-      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : undefined };
+      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
       const countdown =
         tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined

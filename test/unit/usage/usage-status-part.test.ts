@@ -130,6 +130,14 @@ test("drops a window whose reset has passed since the reading", () => {
   expect(sut.render(aSnapshot({ now: 2 * AN_HOUR, usage: aUsage([aLongWindow({ resetsAt: AN_HOUR })]) }))).toEqual([]);
 });
 
+test("takes the tone of each window's share", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.8 })]) }))).toEqual([
+    { text: "7d 80%", tone: "warning" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
