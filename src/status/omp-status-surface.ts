@@ -15,7 +15,7 @@ export class OmpStatusSurface implements StatusSurface {
   }
 
   clear(): void {
-    this.currentUI();
+    this.currentUI().setStatus(KEY, undefined);
   }
 
   warn(message: string): void {

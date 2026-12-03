@@ -19,6 +19,14 @@ test("shows a piece with a tone in that theme colour", () => {
   expect(ui.messages).toEqual([{ setStatus: ["omp-quota", "<error>ctx 95%!</error>"] }]);
 });
 
+test("clears the status", () => {
+  const { sut, ui } = makeSUT();
+
+  sut.clear();
+
+  expect(ui.messages).toEqual([{ setStatus: ["omp-quota", undefined] }]);
+});
+
 function makeSUT() {
   const ui = new UISpy();
   const sut = new OmpStatusSurface(() => ui);
