@@ -24,6 +24,14 @@ test("records the context of the agent on screen", () => {
   expect([contextReader.messages, store.messages]).toEqual([[{ read: "0-Explore" }], [{ recordContext: aContext() }]]);
 });
 
+test("reads usage when a read is due", async () => {
+  const { sut, usageReader } = makeSUT();
+
+  await sut.sampleUsage();
+
+  expect(usageReader.messages).toEqual(["read"]);
+});
+
 function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();

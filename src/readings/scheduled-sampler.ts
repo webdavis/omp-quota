@@ -14,4 +14,9 @@ export class ScheduledSampler {
   sampleContext(): void {
     this.store.recordContext(this.contextReader.read(this.store.viewedAgent()));
   }
+
+  async sampleUsage(): Promise<boolean> {
+    await this.usageReader.read();
+    return true;
+  }
 }
