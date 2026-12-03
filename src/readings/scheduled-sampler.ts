@@ -12,6 +12,6 @@ export class ScheduledSampler {
   ) {}
 
   sampleContext(): void {
-    this.contextReader.read(undefined);
+    this.store.recordContext(this.contextReader.read(this.store.viewedAgent()));
   }
 }

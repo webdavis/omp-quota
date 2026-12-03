@@ -14,6 +14,16 @@ test("init does not message its collaborators", () => {
   expect([contextReader.messages, usageReader.messages, store.messages]).toEqual([[], [], []]);
 });
 
+test("records the context of the agent on screen", () => {
+  const { sut, contextReader, store } = makeSUT();
+  store.viewed = "0-Explore";
+  contextReader.reading = aContext();
+
+  sut.sampleContext();
+
+  expect([contextReader.messages, store.messages]).toEqual([[{ read: "0-Explore" }], [{ recordContext: aContext() }]]);
+});
+
 function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();
