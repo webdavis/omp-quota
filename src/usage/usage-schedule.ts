@@ -1,3 +1,5 @@
+const INTERVAL = 60_000;
+
 export function usageReadIsDue(now: number, lastRead: number | undefined): boolean {
-  return now >= 0 && lastRead === undefined;
+  return lastRead === undefined || now - lastRead >= INTERVAL;
 }

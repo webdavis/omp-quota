@@ -9,3 +9,7 @@ test("a usage read is due when none was made", () => {
 test("a usage read is not due within the interval", () => {
   expect(usageReadIsDue(THE_USAGE_INTERVAL - 1, 0)).toBe(false);
 });
+
+test("a usage read is due once the interval has passed", () => {
+  expect(usageReadIsDue(THE_USAGE_INTERVAL, 0)).toBe(true);
+});
