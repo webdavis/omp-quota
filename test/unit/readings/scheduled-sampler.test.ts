@@ -52,6 +52,16 @@ test("records a usage reading with the time its read began", async () => {
   expect(store.messages).toEqual([{ recordUsage: { readAt: 5, windows: [aLongWindow()] } }]);
 });
 
+test("records a failed usage read with its time", async () => {
+  const { sut, usageReader, store, clock } = makeSUT();
+  usageReader.failure = new Error("offline");
+  clock.time = 5;
+
+  await sut.sampleUsage();
+
+  expect(store.messages).toEqual([{ recordUsageError: { message: "offline", at: 5 } }]);
+});
+
 function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();

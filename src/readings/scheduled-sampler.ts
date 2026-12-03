@@ -22,8 +22,12 @@ export class ScheduledSampler {
     const now = this.clock.now();
     if (!usageReadIsDue(now, this.lastAttempt)) return false;
     this.lastAttempt = now;
-    const windows = await this.usageReader.read();
-    if (windows) this.store.recordUsage({ readAt: now, windows });
+    try {
+      const windows = await this.usageReader.read();
+      if (windows) this.store.recordUsage({ readAt: now, windows });
+    } catch (error) {
+      this.store.recordUsageError({ message: error instanceof Error ? error.message : String(error), at: now });
+    }
     return true;
   }
 }
