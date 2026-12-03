@@ -45,6 +45,14 @@ test("shows the parts' pieces with a dot between parts, in order", () => {
   expect(surface.messages).toEqual([{ show: [{ text: "ctx 34%" }, { text: "·", tone: "dim" }, { text: "7d 45%" }] }]);
 });
 
+test("leaves no dot for a part that says nothing", () => {
+  const { sut, surface } = makeSUT([new StatusPartSpy(), new StatusPartSpy([{ text: "ctx 34%" }])]);
+
+  sut.refresh();
+
+  expect(surface.messages).toEqual([{ show: [{ text: "ctx 34%" }] }]);
+});
+
 function makeSUT(parts: StatusPartSpy[] = [new StatusPartSpy()]) {
   const readings = new ReadingsStub();
   const clock = new ClockStub();
