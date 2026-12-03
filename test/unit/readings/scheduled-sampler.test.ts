@@ -42,6 +42,16 @@ test("does not read usage again before the interval has passed", async () => {
   expect([read, usageReader.messages]).toEqual([false, ["read"]]);
 });
 
+test("records a usage reading with the time its read began", async () => {
+  const { sut, usageReader, store, clock } = makeSUT();
+  usageReader.windows = [aLongWindow()];
+  clock.time = 5;
+
+  await sut.sampleUsage();
+
+  expect(store.messages).toEqual([{ recordUsage: { readAt: 5, windows: [aLongWindow()] } }]);
+});
+
 function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();
