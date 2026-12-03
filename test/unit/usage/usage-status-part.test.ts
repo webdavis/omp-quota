@@ -94,6 +94,12 @@ test("drops the countdown on a pane too narrow for it", () => {
   ).toEqual([{ text: "7d 45%" }]);
 });
 
+test("says nothing on a pane too narrow for usage", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_USAGE, usage: aUsage([aLongWindow()]) }))).toEqual([]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");

@@ -21,7 +21,7 @@ export class UsageStatusPart implements StatusPart {
 
   render({ usage, now, columns }: Snapshot): StatusPiece[] {
     const tier = widthTierOf(columns);
-    if (!usage) return [];
+    if (!usage || tier === "no usage") return [];
     const shown = usage.windows.filter((window) => this.isPastItsShowPoint(window));
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
