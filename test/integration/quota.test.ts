@@ -3,6 +3,7 @@ import { quotaWith } from "../../src/quota.ts";
 import { type ResolvedSettings, resolvedSettingsOf } from "../../src/settings/resolved-settings.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { aLimit } from "../helpers/omp-usage-spy.ts";
 
 test("shows the context share after a turn", async () => {
   const { omp } = makeSUT();
@@ -40,6 +41,15 @@ test("shows a settings notice when the session starts, and starts one timer for 
     ["omp-quota: warnAt must be a number from 0 to 100, so 80 is used."],
     [5_000],
   ]);
+});
+
+test("adds usage to the chip once its read lands", async () => {
+  const { omp } = makeSUT();
+  omp.reports = [{ limits: [aLimit()] }];
+
+  await omp.emit("turn_end");
+
+  expect(omp.statuses).toEqual(["ctx 34%", "ctx 34% · 7d 45%"]);
 });
 
 function makeSUT(settings: Partial<ResolvedSettings> = {}) {
