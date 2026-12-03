@@ -10,3 +10,7 @@ test("a share under the warn point has no tone", () => {
 test("a share at the warn point has the warning tone", () => {
   expect(shareFigureOf(80, POINTS)).toEqual({ text: "80%", tone: "warning" });
 });
+
+test("a share at the alert point has the error tone", () => {
+  expect(shareFigureOf(95, POINTS).tone).toBe("error");
+});
