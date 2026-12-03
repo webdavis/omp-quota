@@ -12,6 +12,16 @@ test("passes a reading through, for the agent asked about", () => {
   expect([sut.read("0-Explore"), inner.messages]).toEqual([aContext(), [{ read: "0-Explore" }]]);
 });
 
+test("gives no reading and warns when the read throws", () => {
+  const { sut, inner, surface } = makeSUT();
+  inner.failure = new Error("no session");
+
+  expect([sut.read(undefined), surface.messages]).toEqual([
+    undefined,
+    [{ warn: "omp-quota: couldn't read the context: no session" }],
+  ]);
+});
+
 function makeSUT() {
   const inner = new ContextReaderSpy();
   const surface = new StatusSurfaceSpy();

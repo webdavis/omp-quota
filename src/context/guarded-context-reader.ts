@@ -9,6 +9,11 @@ export class GuardedContextReader implements ContextReader {
   ) {}
 
   read(agentId: string | undefined): ContextReading | undefined {
-    return this.inner.read(agentId);
+    try {
+      return this.inner.read(agentId);
+    } catch (error) {
+      this.surface.warn(`omp-quota: couldn't read the context: ${error instanceof Error ? error.message : error}`);
+      return undefined;
+    }
   }
 }
