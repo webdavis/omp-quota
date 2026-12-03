@@ -69,6 +69,21 @@ test("shows one countdown after windows that share a reset", () => {
   ).toEqual([{ text: "7d 45%" }, { text: "Fable 62%" }, { text: "\uf1da 3d", tone: "dim" }]);
 });
 
+test("shows each countdown for windows with different resets", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({ usage: aUsage([aShortWindow({ resetsAt: 2 * AN_HOUR }), aLongWindow({ resetsAt: 3 * A_DAY })]) }),
+    ),
+  ).toEqual([
+    { text: "5h 60%" },
+    { text: "\uf1da 2h", tone: "dim" },
+    { text: "7d 45%" },
+    { text: "\uf1da 3d", tone: "dim" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
