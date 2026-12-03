@@ -33,6 +33,14 @@ test("says a dash when the agent on screen has no reading", () => {
   expect(sut.render(aSnapshot())).toEqual([{ text: "ctx –", tone: "dim" }]);
 });
 
+test("marks the double price past the long-context threshold", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ tokens: 200_001, longContextThreshold: 200_000 }) }))).toEqual([
+    { text: "ctx 34% 2×" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
   trackForMemoryLeaks(sut, "ContextStatusPart");

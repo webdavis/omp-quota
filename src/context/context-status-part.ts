@@ -13,6 +13,8 @@ export class ContextStatusPart implements StatusPart {
       context.ceilingPercentOfWindow === "off"
         ? context.percentOfWindow
         : (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
-    return [{ text: `ctx ${shareFigureOf(share, this.points).text}` }];
+    const pastThePriceThreshold =
+      context.longContextThreshold !== undefined && context.tokens > context.longContextThreshold;
+    return [{ text: `ctx ${shareFigureOf(share, this.points).text}${pastThePriceThreshold ? " 2×" : ""}` }];
   }
 }
