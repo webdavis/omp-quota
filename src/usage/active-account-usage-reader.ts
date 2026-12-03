@@ -11,8 +11,8 @@ export class ActiveAccountUsageReader implements UsageReader {
 
   async read(): Promise<UsageWindow[] | undefined> {
     const accounts = this.accounts.list();
-    const active = accounts.find((account) => account.active);
+    const account = accounts.find((candidate) => candidate.active) ?? (accounts.length === 1 ? accounts[0] : undefined);
     const reports = await this.reports.read();
-    return reports.find((report) => report.credentialId === active?.credentialId)?.windows;
+    return reports.find((report) => report.credentialId === account?.credentialId)?.windows;
   }
 }

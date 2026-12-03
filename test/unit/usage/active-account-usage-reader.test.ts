@@ -21,6 +21,14 @@ test("gives the report of the account in use", async () => {
   expect(await sut.read()).toEqual(SECOND);
 });
 
+test("gives the only account's report before any request marks it in use", async () => {
+  const { sut, reports, accounts } = makeSUT();
+  reports.reports = [{ credentialId: 1, windows: FIRST }];
+  accounts.accounts = [{ credentialId: 1, active: false }];
+
+  expect(await sut.read()).toEqual(FIRST);
+});
+
 function makeSUT() {
   const reports = new UsageReportsStub();
   const accounts = new AccountsStub();
