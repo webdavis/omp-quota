@@ -20,6 +20,17 @@ test("holds back pieces it already shows", () => {
   expect(inner.messages).toEqual([{ show: [{ text: "ctx 34%" }] }]);
 });
 
+test("clears only once, and shows again after a clear", () => {
+  const { sut, inner } = makeSUT();
+  sut.show([{ text: "ctx 34%" }]);
+
+  sut.clear();
+  sut.clear();
+  sut.show([{ text: "ctx 34%" }]);
+
+  expect(inner.messages).toEqual([{ show: [{ text: "ctx 34%" }] }, "clear", { show: [{ text: "ctx 34%" }] }]);
+});
+
 function makeSUT() {
   const inner = new StatusSurfaceSpy();
   const sut = new ChangedOnlyStatusSurface(inner);

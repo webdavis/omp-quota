@@ -14,6 +14,8 @@ export class ChangedOnlyStatusSurface implements StatusSurface {
   }
 
   clear(): void {
+    if (this.shown === undefined) return;
+    this.shown = undefined;
     this.inner.clear();
   }
 
