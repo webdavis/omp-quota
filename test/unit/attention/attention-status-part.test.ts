@@ -34,6 +34,21 @@ test("shows a retry's attempt and limit", () => {
   ]);
 });
 
+test("shows the approval when a retry is open too", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        waits: [
+          { kind: "retry", attempt: 2, maxAttempts: 5 },
+          { kind: "approval", since: 0 },
+        ],
+      }),
+    ),
+  ).toEqual([{ text: "? 0m", tone: "warning" }]);
+});
+
 function makeSUT() {
   const sut = new AttentionStatusPart();
   trackForMemoryLeaks(sut, "AttentionStatusPart");
