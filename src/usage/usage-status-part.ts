@@ -24,7 +24,9 @@ export class UsageStatusPart implements StatusPart {
     const tier = widthTierOf(columns);
     if (!usage || tier === "no usage") return [];
     const stale = isStale(now, usage.readAt);
-    const shown = theTwoNearestTheirLimit(usage.windows.filter((window) => this.isPastItsShowPoint(window)));
+    const shown = theTwoNearestTheirLimit(
+      usage.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
+    );
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : undefined };
@@ -52,4 +54,8 @@ function labelOf(window: UsageWindow, tier: WidthTier): string {
 function theTwoNearestTheirLimit(windows: UsageWindow[]): UsageWindow[] {
   const nearest = [...windows].sort((a, b) => b.usedFraction - a.usedFraction).slice(0, 2);
   return windows.filter((window) => nearest.includes(window));
+}
+
+function hasResetSince(readAt: number, window: UsageWindow, now: number): boolean {
+  return window.resetsAt !== undefined && readAt < window.resetsAt && window.resetsAt <= now;
 }

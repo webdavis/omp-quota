@@ -124,6 +124,12 @@ test("dims a stale reading", () => {
   ]);
 });
 
+test("drops a window whose reset has passed since the reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ now: 2 * AN_HOUR, usage: aUsage([aLongWindow({ resetsAt: AN_HOUR })]) }))).toEqual([]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
