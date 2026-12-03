@@ -24,10 +24,12 @@ export class OmpContextReader implements ContextReader {
     const source = agentId === undefined ? this.omp.main() : this.omp.agent(agentId);
     const usage = source?.getContextUsage();
     if (!source?.model || !usage) return undefined;
+    const threshold = source.model.cost?.longContext?.inputThreshold;
     return {
       tokens: usage.tokens,
       percentOfWindow: usage.percent,
       ceilingPercentOfWindow: this.ceilingOf(source.model),
+      ...(threshold === undefined ? {} : { longContextThreshold: threshold }),
     };
   }
 

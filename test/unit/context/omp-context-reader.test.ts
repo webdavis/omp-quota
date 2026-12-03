@@ -38,6 +38,13 @@ test("says the ceiling is unreadable when omp's read throws", () => {
   expect(sut.read(undefined)?.ceilingPercentOfWindow).toBe("unreadable");
 });
 
+test("gives the model's long-context price threshold", () => {
+  const { sut, omp } = makeSUT();
+  omp.mainSource = aSource(170_000, { ...A_MODEL, cost: { longContext: { inputThreshold: 272_000 } } });
+
+  expect(sut.read(undefined)?.longContextThreshold).toBe(272_000);
+});
+
 function makeSUT() {
   const omp = new OmpContextStub();
   const sut = new OmpContextReader(omp);
