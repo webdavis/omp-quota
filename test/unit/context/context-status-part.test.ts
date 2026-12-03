@@ -19,6 +19,14 @@ test("says the share of the window when there is no ceiling", () => {
   ]);
 });
 
+test("says the token count when the ceiling cannot be read", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(aSnapshot({ context: aContext({ tokens: 250_400, ceilingPercentOfWindow: "unreadable" }) })),
+  ).toEqual([{ text: "ctx 250K" }]);
+});
+
 function makeSUT() {
   const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
   trackForMemoryLeaks(sut, "ContextStatusPart");
