@@ -41,6 +41,19 @@ test("labels a window that has a tier with the tier's name", () => {
   ]);
 });
 
+test("cuts a tier's name to its first letter on a pane too narrow for names", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        columns: TOO_NARROW_FOR_TIER_NAMES,
+        usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]),
+      }),
+    ),
+  ).toEqual([{ text: "F 62%" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
