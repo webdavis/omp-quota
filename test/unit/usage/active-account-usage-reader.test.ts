@@ -43,6 +43,13 @@ test("gives no report while several accounts are logged in and none is in use", 
   expect(await sut.read()).toBeUndefined();
 });
 
+test("gives the only report when the provider has no logged-in account", async () => {
+  const { sut, reports } = makeSUT();
+  reports.reports = [{ windows: FIRST }];
+
+  expect(await sut.read()).toEqual(FIRST);
+});
+
 function makeSUT() {
   const reports = new UsageReportsStub();
   const accounts = new AccountsStub();
