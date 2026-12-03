@@ -29,6 +29,15 @@ test("says the ceiling is off when omp gives none", () => {
   expect(sut.read(undefined)?.ceilingPercentOfWindow).toBe("off");
 });
 
+test("says the ceiling is unreadable when omp's read throws", () => {
+  const { sut, omp } = makeSUT();
+  omp.ceiling = () => {
+    throw new Error("moved");
+  };
+
+  expect(sut.read(undefined)?.ceilingPercentOfWindow).toBe("unreadable");
+});
+
 function makeSUT() {
   const omp = new OmpContextStub();
   const sut = new OmpContextReader(omp);

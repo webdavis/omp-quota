@@ -27,7 +27,15 @@ export class OmpContextReader implements ContextReader {
     return {
       tokens: usage.tokens,
       percentOfWindow: usage.percent,
-      ceilingPercentOfWindow: this.omp.ceilingPercentOf(source.model) ?? "off",
+      ceilingPercentOfWindow: this.ceilingOf(source.model),
     };
+  }
+
+  private ceilingOf(model: ContextModel): number | "off" | "unreadable" {
+    try {
+      return this.omp.ceilingPercentOf(model) ?? "off";
+    } catch {
+      return "unreadable";
+    }
   }
 }
