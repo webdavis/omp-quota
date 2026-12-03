@@ -22,6 +22,13 @@ test("gives no reading for an agent with no session", () => {
   expect(sut.read("0-Parked")).toBeUndefined();
 });
 
+test("says the ceiling is off when omp gives none", () => {
+  const { sut, omp } = makeSUT();
+  omp.ceiling = () => null;
+
+  expect(sut.read(undefined)?.ceilingPercentOfWindow).toBe("off");
+});
+
 function makeSUT() {
   const omp = new OmpContextStub();
   const sut = new OmpContextReader(omp);
