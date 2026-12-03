@@ -9,6 +9,14 @@ test("holds no context, no usage and no waits when new", () => {
   expect([sut.context(), sut.usage(), sut.waits()]).toEqual([undefined, undefined, []]);
 });
 
+test("gives the context reading it recorded", () => {
+  const sut = makeSUT();
+
+  sut.recordContext(aContext());
+
+  expect(sut.context()).toEqual(aContext());
+});
+
 function makeSUT() {
   const sut = new ReadingsStore();
   trackForMemoryLeaks(sut, "ReadingsStore");

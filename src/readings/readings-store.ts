@@ -3,8 +3,10 @@ import type { Recorder } from "./recorder.ts";
 import type { ContextReading, UsageReading, Wait } from "./snapshot.ts";
 
 export class ReadingsStore implements Readings, Recorder {
+  private latestContext: ContextReading | undefined;
+
   context(): ContextReading | undefined {
-    return undefined;
+    return this.latestContext;
   }
 
   usage(): UsageReading | undefined {
@@ -15,7 +17,9 @@ export class ReadingsStore implements Readings, Recorder {
     return [];
   }
 
-  recordContext(_reading: ContextReading | undefined): void {}
+  recordContext(reading: ContextReading | undefined): void {
+    this.latestContext = reading;
+  }
 
   recordUsage(_reading: UsageReading): void {}
 }
