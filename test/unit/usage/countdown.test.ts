@@ -9,3 +9,7 @@ test("a reset more than a day away counts in days", () => {
 test("a reset less than a day away counts in hours", () => {
   expect(countdownTo(5 * AN_HOUR + A_MINUTE, 0)).toBe("5h");
 });
+
+test("a reset less than an hour away counts in minutes", () => {
+  expect(countdownTo(12 * A_MINUTE - 1, 0)).toBe("12m");
+});
