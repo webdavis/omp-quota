@@ -5,6 +5,8 @@ import type { StatusPart } from "./status-part.ts";
 import type { StatusPiece } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
 
+const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
+
 export class ChipRefresher {
   constructor(
     private readonly readings: Readings,
@@ -22,6 +24,7 @@ export class ChipRefresher {
       usage: this.readings.usage(),
       waits: this.readings.waits(),
     };
-    for (const part of this.parts) part.render(snapshot);
+    const spoken = this.parts.map((part) => part.render(snapshot)).filter((pieces) => pieces.length > 0);
+    this.surface.show(spoken.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces])));
   }
 }

@@ -37,6 +37,14 @@ test("hands each part the time, the width and the readings", () => {
   ]);
 });
 
+test("shows the parts' pieces with a dot between parts, in order", () => {
+  const { sut, surface } = makeSUT([new StatusPartSpy([{ text: "ctx 34%" }]), new StatusPartSpy([{ text: "7d 45%" }])]);
+
+  sut.refresh();
+
+  expect(surface.messages).toEqual([{ show: [{ text: "ctx 34%" }, { text: "·", tone: "dim" }, { text: "7d 45%" }] }]);
+});
+
 function makeSUT(parts: StatusPartSpy[] = [new StatusPartSpy()]) {
   const readings = new ReadingsStub();
   const clock = new ClockStub();
