@@ -37,7 +37,8 @@ export class QuotaCommand {
   }
 
   private errorLines(): string[] {
-    const error = this.readings.usageError();
-    return error ? [`last usage error: ${error.message}, ${this.ageOf(error.at)}`] : [];
+    return [["usage", this.readings.usageError()] as const, ["context", this.readings.contextError()] as const].flatMap(
+      ([what, error]) => (error ? [`last ${what} error: ${error.message}, ${this.ageOf(error.at)}`] : []),
+    );
   }
 }

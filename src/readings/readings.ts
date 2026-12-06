@@ -5,4 +5,5 @@ export interface Readings {
   usage(): UsageReading | undefined;
   waits(): Wait[];
   usageError(): UsageError | undefined;
+  contextError(): UsageError | undefined;
 }
