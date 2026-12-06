@@ -3,32 +3,67 @@ import { OmpUsageReader } from "../../../src/usage/omp-usage-reader.ts";
 import { aLimit, OmpUsageSpy } from "../../helpers/omp-usage-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
-test("asks omp for the active provider's usage, with its base address", async () => {
+const FIRST = { metadata: { credentialId: 1 }, limits: [aLimit({ amount: { usedFraction: 0.4, unit: "percent" } })] };
+const SECOND = { metadata: { credentialId: 2 }, limits: [aLimit({ amount: { usedFraction: 0.7, unit: "percent" } })] };
+
+test("asks omp for this session's accounts and the active provider's usage, with its base address", async () => {
   const { sut, omp } = makeSUT();
 
   await sut.read();
 
-  expect(omp.messages).toEqual([{ reports: { provider: "anthropic", baseUrl: "https://anthropic.example" } }]);
+  expect(omp.messages).toEqual([
+    { accounts: ["anthropic", "session-1"] },
+    { reports: { provider: "anthropic", baseUrl: "https://anthropic.example" } },
+  ]);
 });
 
-test("turns omp's usage limits into plain windows for each account", async () => {
+test("reads nothing without a model", async () => {
+  const { sut, omp } = makeSUT();
+  omp.model = undefined;
+
+  expect([await sut.read(), omp.messages]).toEqual([undefined, []]);
+});
+
+test("turns the usage limits of the only report into plain windows", async () => {
   const { sut, omp } = makeSUT();
   omp.reports = [
-    {
-      metadata: { credentialId: 3 },
-      limits: [aLimit(), aLimit({ scope: { provider: "anthropic", tier: "fable" } }), aLimit({ window: undefined })],
-    },
+    { limits: [aLimit(), aLimit({ scope: { provider: "anthropic", tier: "fable" } }), aLimit({ window: undefined })] },
   ];
 
   expect(await sut.read()).toEqual([
-    {
-      credentialId: 3,
-      windows: [
-        { id: "7d", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
-        { id: "7d", tier: "fable", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
-      ],
-    },
+    { id: "7d", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
+    { id: "7d", tier: "fable", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
   ]);
+});
+
+test("gives the report of the account in use", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [FIRST, SECOND];
+  omp.accounts = [
+    { credentialId: 1, active: false },
+    { credentialId: 2, active: true },
+  ];
+
+  expect((await sut.read())?.[0]?.usedFraction).toBe(0.7);
+});
+
+test("gives the only account's report before any request marks it in use", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [FIRST];
+  omp.accounts = [{ credentialId: 1, active: false }];
+
+  expect((await sut.read())?.[0]?.usedFraction).toBe(0.4);
+});
+
+test("gives no report while several accounts are logged in and none is in use", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [FIRST, SECOND];
+  omp.accounts = [
+    { credentialId: 1, active: false },
+    { credentialId: 2, active: false },
+  ];
+
+  expect(await sut.read()).toBeUndefined();
 });
 
 function makeSUT() {

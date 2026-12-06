@@ -6,12 +6,10 @@ import type {
 } from "@oh-my-pi/pi-coding-agent";
 import type { ResolvedSettings } from "./settings/resolved-settings.ts";
 import type { Wait } from "./readings/reading.ts";
-import { ActiveAccountUsageReader } from "./usage/active-account-usage-reader.ts";
 import { AttentionStatusPart } from "./attention/attention-status-part.ts";
 import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";
 import { ChipRefresher } from "./status/chip-refresher.ts";
 import { ContextStatusPart } from "./context/context-status-part.ts";
-import { OmpAccounts, type OmpAccountsContext } from "./usage/omp-accounts.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpSettings } from "./settings/omp-settings.ts";
 import { OmpStatusSurface } from "./status/omp-status-surface.ts";
@@ -22,7 +20,7 @@ import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
 import { isActingCopy } from "./status/acting-copy.ts";
 import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
-import { type OmpUsageContext, OmpUsageReader } from "./usage/omp-usage-reader.ts";
+import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
 type Context = Pick<
@@ -53,11 +51,8 @@ export function quotaWith(
   const context = (): Context => current!;
   const clock = new SystemClock();
   const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
-  const contextReader = new OmpContextReader({ main: () => context() as ContextSource, ...internals });
-  const usageReader = new ActiveAccountUsageReader(
-    new OmpUsageReader(() => context() as unknown as OmpUsageContext),
-    new OmpAccounts(() => context() as unknown as OmpAccountsContext),
-  );
+  const contextReader = new OmpContextReader({ main: context, ...internals });
+  const usageReader = new OmpUsageReader(context);
   const store = new ReadingsStore(contextReader, usageReader, clock, surface);
   const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(

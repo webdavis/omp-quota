@@ -15,7 +15,9 @@ export function aLimit(overrides: Partial<UsageLimit> = {}): UsageLimit {
 export class OmpUsageSpy implements OmpUsageContext {
   messages: object[] = [];
   reports: Pick<UsageReport, "limits" | "metadata">[] | null = [];
+  accounts: { credentialId: number; active: boolean }[] = [];
   model: { provider: string } | undefined = { provider: "anthropic" };
+  sessionManager = { getSessionId: () => "session-1" };
   modelRegistry: OmpUsageContext["modelRegistry"] = {
     getProviderBaseUrl: (provider) => `https://${provider}.example`,
     authStorage: {
@@ -23,6 +25,12 @@ export class OmpUsageSpy implements OmpUsageContext {
         reports: async ({ provider, baseUrlResolver }) => {
           this.messages.push({ reports: { provider, baseUrl: baseUrlResolver(provider) } });
           return this.reports;
+        },
+      },
+      oauth: {
+        accounts: (provider, sessionId) => {
+          this.messages.push({ accounts: [provider, sessionId] });
+          return this.accounts;
         },
       },
     },

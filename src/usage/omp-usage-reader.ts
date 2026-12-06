@@ -1,9 +1,10 @@
 import type { UsageLimit, UsageReport } from "@oh-my-pi/pi-ai";
 import type { UsageWindow } from "../readings/reading.ts";
-import type { AccountWindows, UsageReports } from "./usage-reports.ts";
+import type { UsageReader } from "../readings/usage-reader.ts";
 
 export interface OmpUsageContext {
   model: { provider: string } | undefined;
+  sessionManager: { getSessionId(): string };
   modelRegistry: {
     getProviderBaseUrl?(provider: string): string | undefined;
     authStorage: {
@@ -13,24 +14,25 @@ export interface OmpUsageContext {
           baseUrlResolver: (provider: string) => string | undefined;
         }): Promise<Pick<UsageReport, "limits" | "metadata">[] | null>;
       };
+      oauth: { accounts(provider: string, sessionId?: string): { credentialId: number; active: boolean }[] };
     };
   };
 }
 
-export class OmpUsageReader implements UsageReports {
+export class OmpUsageReader implements UsageReader {
   constructor(private readonly current: () => OmpUsageContext) {}
 
-  async read(): Promise<AccountWindows[]> {
-    const { model, modelRegistry } = this.current();
-    if (!model) return [];
+  async read(): Promise<UsageWindow[] | undefined> {
+    const { model, sessionManager, modelRegistry } = this.current();
+    if (!model) return undefined;
+    const accounts = modelRegistry.authStorage.oauth.accounts(model.provider, sessionManager.getSessionId());
+    const account = accounts.find((candidate) => candidate.active) ?? (accounts.length === 1 ? accounts[0] : undefined);
     const reports = await modelRegistry.authStorage.usage.reports({
       provider: model.provider,
       baseUrlResolver: (provider) => modelRegistry.getProviderBaseUrl?.(provider),
     });
-    return (reports ?? []).map((report) => ({
-      credentialId: report.metadata?.credentialId as number | undefined,
-      windows: report.limits.flatMap(windowOf),
-    }));
+    const report = (reports ?? []).find((candidate) => candidate.metadata?.credentialId === account?.credentialId);
+    return report?.limits.flatMap(windowOf);
   }
 }
 
