@@ -11,8 +11,6 @@ import { AttentionStatusPart } from "./attention/attention-status-part.ts";
 import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";
 import { ChipRefresher } from "./status/chip-refresher.ts";
 import { ContextStatusPart } from "./context/context-status-part.ts";
-import { GuardedContextReader } from "./context/guarded-context-reader.ts";
-import { GuardedUsageReader } from "./usage/guarded-usage-reader.ts";
 import { OmpAccounts, type OmpAccountsContext } from "./usage/omp-accounts.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpSettings } from "./settings/omp-settings.ts";
@@ -55,18 +53,12 @@ export function quotaWith(
   const context = (): Context => current!;
   const clock = new SystemClock();
   const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
-  const contextReader = new GuardedContextReader(
-    new OmpContextReader({ main: () => context() as ContextSource, ...internals }),
-    surface,
+  const contextReader = new OmpContextReader({ main: () => context() as ContextSource, ...internals });
+  const usageReader = new ActiveAccountUsageReader(
+    new OmpUsageReader(() => context() as unknown as OmpUsageContext),
+    new OmpAccounts(() => context() as unknown as OmpAccountsContext),
   );
-  const usageReader = new GuardedUsageReader(
-    new ActiveAccountUsageReader(
-      new OmpUsageReader(() => context() as unknown as OmpUsageContext),
-      new OmpAccounts(() => context() as unknown as OmpAccountsContext),
-    ),
-    surface,
-  );
-  const store = new ReadingsStore(contextReader, usageReader, clock);
+  const store = new ReadingsStore(contextReader, usageReader, clock, surface);
   const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(
     store,

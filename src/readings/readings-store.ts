@@ -3,6 +3,7 @@ import type { ContextReader } from "./context-reader.ts";
 import type { Readings } from "./readings.ts";
 import type { ContextReading, UsageError, UsageReading, Wait } from "./reading.ts";
 import type { UsageReader } from "./usage-reader.ts";
+import type { Warnings } from "./warnings.ts";
 
 const USAGE_INTERVAL = 60_000;
 
@@ -18,6 +19,7 @@ export class ReadingsStore implements Readings {
     private readonly contextReader: ContextReader,
     private readonly usageReader: UsageReader,
     private readonly clock: Clock,
+    private readonly warnings: Warnings,
   ) {}
 
   context(): ContextReading | undefined {
@@ -50,7 +52,12 @@ export class ReadingsStore implements Readings {
   }
 
   sampleContext(): void {
-    this.latestContext = this.contextReader.read(this.viewed);
+    try {
+      this.latestContext = this.contextReader.read(this.viewed);
+    } catch (error) {
+      this.latestContext = undefined;
+      this.warnings.warn(`omp-quota: couldn't read the context: ${messageOf(error)}`);
+    }
   }
 
   async sampleUsage(): Promise<boolean> {
@@ -61,8 +68,13 @@ export class ReadingsStore implements Readings {
       const windows = await this.usageReader.read();
       if (windows) this.latestUsage = { readAt: now, windows };
     } catch (error) {
-      this.latestUsageError = { message: error instanceof Error ? error.message : String(error), at: now };
+      this.latestUsageError = { message: messageOf(error), at: now };
+      this.warnings.warn(`omp-quota: couldn't read usage: ${messageOf(error)}`);
     }
     return true;
   }
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

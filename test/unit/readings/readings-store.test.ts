@@ -3,6 +3,7 @@ import { ReadingsStore } from "../../../src/readings/readings-store.ts";
 import { aContext, aLongWindow, aUsage } from "../../helpers/a-snapshot.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { ContextReaderSpy } from "../../helpers/context-reader-spy.ts";
+import { StatusSurfaceSpy } from "../../helpers/status-surface-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { UsageReaderSpy } from "../../helpers/usage-reader-spy.ts";
 import { THE_USAGE_INTERVAL } from "../../helpers/usage-times.ts";
@@ -93,6 +94,29 @@ test("keeps a usage error beside the last good reading", async () => {
   ]);
 });
 
+test("warns about a failed usage read", async () => {
+  const { sut, usageReader, warnings } = makeSUT();
+  usageReader.failure = new Error("offline");
+
+  await sut.sampleUsage();
+
+  expect(warnings.messages).toEqual([{ warn: "omp-quota: couldn't read usage: offline" }]);
+});
+
+test("gives no context and warns when the context read fails", () => {
+  const { sut, contextReader, warnings } = makeSUT();
+  contextReader.reading = aContext();
+  sut.sampleContext();
+  contextReader.failure = new Error("no session");
+
+  sut.sampleContext();
+
+  expect([sut.context(), warnings.messages]).toEqual([
+    undefined,
+    [{ warn: "omp-quota: couldn't read the context: no session" }],
+  ]);
+});
+
 test("gives a wait it opened until it is closed", () => {
   const { sut } = makeSUT();
 
@@ -107,13 +131,15 @@ function makeSUT() {
   const contextReader = new ContextReaderSpy();
   const usageReader = new UsageReaderSpy();
   const clock = new ClockStub();
-  const sut = new ReadingsStore(contextReader, usageReader, clock);
+  const warnings = new StatusSurfaceSpy();
+  const sut = new ReadingsStore(contextReader, usageReader, clock, warnings);
   for (const [instance, name] of [
     [sut, "ReadingsStore"],
     [contextReader, "ContextReaderSpy"],
     [usageReader, "UsageReaderSpy"],
     [clock, "ClockStub"],
+    [warnings, "StatusSurfaceSpy"],
   ] as const)
     trackForMemoryLeaks(instance, name);
-  return { sut, contextReader, usageReader, clock };
+  return { sut, contextReader, usageReader, clock, warnings };
 }
