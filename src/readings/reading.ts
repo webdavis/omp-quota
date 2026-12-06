@@ -21,7 +21,7 @@ export interface UsageReading {
 export type Wait =
   { kind: "approval" | "plan review"; since: number } | { kind: "retry"; attempt: number; maxAttempts: number };
 
-export interface UsageError {
+export interface ReadError {
   message: string;
   at: number;
 }

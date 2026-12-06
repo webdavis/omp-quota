@@ -1,9 +1,9 @@
-import type { ContextReading, UsageError, UsageReading, Wait } from "./reading.ts";
+import type { ContextReading, ReadError, UsageReading, Wait } from "./reading.ts";
 
 export interface Readings {
   context(): ContextReading | undefined;
   usage(): UsageReading | undefined;
   waits(): Wait[];
-  usageError(): UsageError | undefined;
-  contextError(): UsageError | undefined;
+  usageError(): ReadError | undefined;
+  contextError(): ReadError | undefined;
 }

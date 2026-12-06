@@ -25,7 +25,7 @@ test("says each reading and the age of the usage reading", () => {
 
 test("says the last usage error and its age", () => {
   const { sut, readings, clock } = makeSUT();
-  readings.lastUsageError = { message: "offline", at: 0 };
+  readings.lastReadError = { message: "offline", at: 0 };
   clock.time = 5 * A_MINUTE;
 
   expect(sut.text().split("\n").at(-1)).toBe("last usage error: offline, 5m ago");

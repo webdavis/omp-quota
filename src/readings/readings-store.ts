@@ -1,7 +1,7 @@
 import type { Clock } from "./clock.ts";
 import type { ContextReader } from "./context-reader.ts";
 import type { Readings } from "./readings.ts";
-import type { ContextReading, UsageError, UsageReading, Wait } from "./reading.ts";
+import type { ContextReading, ReadError, UsageReading, Wait } from "./reading.ts";
 import type { UsageReader } from "./usage-reader.ts";
 import type { Warnings } from "./warnings.ts";
 
@@ -10,8 +10,8 @@ const USAGE_INTERVAL = 60_000;
 export class ReadingsStore implements Readings {
   private latestContext: ContextReading | undefined;
   private latestUsage: UsageReading | undefined;
-  private latestUsageError: UsageError | undefined;
-  private latestContextError: UsageError | undefined;
+  private latestReadError: ReadError | undefined;
+  private latestContextError: ReadError | undefined;
   private readonly open = new Map<string, Wait>();
   private viewed: string | undefined;
   private lastUsageAttempt: number | undefined;
@@ -31,11 +31,11 @@ export class ReadingsStore implements Readings {
     return this.latestUsage;
   }
 
-  usageError(): UsageError | undefined {
-    return this.latestUsageError;
+  usageError(): ReadError | undefined {
+    return this.latestReadError;
   }
 
-  contextError(): UsageError | undefined {
+  contextError(): ReadError | undefined {
     return this.latestContextError;
   }
 
@@ -74,7 +74,7 @@ export class ReadingsStore implements Readings {
       const windows = await this.usageReader.read();
       if (windows) this.latestUsage = { readAt: now, windows };
     } catch (error) {
-      this.latestUsageError = { message: messageOf(error), at: now };
+      this.latestReadError = { message: messageOf(error), at: now };
       this.warnings.warn(`omp-quota: couldn't read usage: ${messageOf(error)}`);
     }
     return true;
