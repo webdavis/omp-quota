@@ -35,7 +35,7 @@ There's nothing to do. The status shows for the main agent in omp's interactive 
 - A usage reading older than 12 minutes is dim.
 - On a narrow pane the status shortens: under 160 columns a tier's name becomes its first letter, under 140 the reset time goes, and under 120 usage goes.
 
-Run `/quota` to see what the extension last read, how old it is, and the last usage error.
+Run `/quota` to see what the extension last read, how old it is, and the last context and usage errors.
 
 ### Where it shows
 
