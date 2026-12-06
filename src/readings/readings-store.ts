@@ -1,13 +1,24 @@
+import type { Clock } from "./clock.ts";
+import type { ContextReader } from "./context-reader.ts";
 import type { Readings } from "./readings.ts";
-import type { Recorder } from "./recorder.ts";
-import type { ContextReading, UsageReading, Wait, UsageError } from "./reading.ts";
+import type { ContextReading, UsageError, UsageReading, Wait } from "./reading.ts";
+import type { UsageReader } from "./usage-reader.ts";
 
-export class ReadingsStore implements Readings, Recorder {
+const USAGE_INTERVAL = 60_000;
+
+export class ReadingsStore implements Readings {
   private latestContext: ContextReading | undefined;
   private latestUsage: UsageReading | undefined;
-  private readonly open = new Map<string, Wait>();
   private latestUsageError: UsageError | undefined;
+  private readonly open = new Map<string, Wait>();
   private viewed: string | undefined;
+  private lastUsageAttempt: number | undefined;
+
+  constructor(
+    private readonly contextReader: ContextReader,
+    private readonly usageReader: UsageReader,
+    private readonly clock: Clock,
+  ) {}
 
   context(): ContextReading | undefined {
     return this.latestContext;
@@ -15,6 +26,10 @@ export class ReadingsStore implements Readings, Recorder {
 
   usage(): UsageReading | undefined {
     return this.latestUsage;
+  }
+
+  usageError(): UsageError | undefined {
+    return this.latestUsageError;
   }
 
   waits(): Wait[] {
@@ -29,28 +44,25 @@ export class ReadingsStore implements Readings, Recorder {
     this.open.delete(key);
   }
 
-  usageError(): UsageError | undefined {
-    return this.latestUsageError;
-  }
-
-  recordUsageError(error: UsageError): void {
-    this.latestUsageError = error;
-  }
-
-  viewedAgent(): string | undefined {
-    return this.viewed;
-  }
-
   view(agentId: string | undefined): void {
     this.viewed = agentId;
     this.latestContext = undefined;
   }
 
-  recordContext(reading: ContextReading | undefined): void {
-    this.latestContext = reading;
+  sampleContext(): void {
+    this.latestContext = this.contextReader.read(this.viewed);
   }
 
-  recordUsage(reading: UsageReading): void {
-    this.latestUsage = reading;
+  async sampleUsage(): Promise<boolean> {
+    const now = this.clock.now();
+    if (this.lastUsageAttempt !== undefined && now - this.lastUsageAttempt < USAGE_INTERVAL) return false;
+    this.lastUsageAttempt = now;
+    try {
+      const windows = await this.usageReader.read();
+      if (windows) this.latestUsage = { readAt: now, windows };
+    } catch (error) {
+      this.latestUsageError = { message: error instanceof Error ? error.message : String(error), at: now };
+    }
+    return true;
   }
 }

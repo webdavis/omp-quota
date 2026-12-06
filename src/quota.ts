@@ -20,7 +20,6 @@ import { OmpStatusSurface } from "./status/omp-status-surface.ts";
 import { ProcessPane } from "./status/process-pane.ts";
 import { QuotaCommand } from "./command/quota-command.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
-import { ScheduledSampler } from "./readings/scheduled-sampler.ts";
 import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
 import { isActingCopy } from "./status/acting-copy.ts";
@@ -55,7 +54,6 @@ export function quotaWith(
   let current: Context | undefined;
   const context = (): Context => current!;
   const clock = new SystemClock();
-  const store = new ReadingsStore();
   const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
   const contextReader = new GuardedContextReader(
     new OmpContextReader({ main: () => context() as ContextSource, ...internals }),
@@ -68,7 +66,7 @@ export function quotaWith(
     ),
     surface,
   );
-  const sampler = new ScheduledSampler(contextReader, usageReader, store, clock);
+  const store = new ReadingsStore(contextReader, usageReader, clock);
   const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(
     store,
@@ -90,10 +88,10 @@ export function quotaWith(
       handler(event);
     };
   const update = () => {
-    sampler.sampleContext();
+    store.sampleContext();
     refresher.refresh();
     context().setTimeout(async () => {
-      if (await sampler.sampleUsage()) refresher.refresh();
+      if (await store.sampleUsage()) refresher.refresh();
     }, 0);
   };
 

@@ -5,5 +5,4 @@ export interface Readings {
   usage(): UsageReading | undefined;
   waits(): Wait[];
   usageError(): UsageError | undefined;
-  viewedAgent(): string | undefined;
 }

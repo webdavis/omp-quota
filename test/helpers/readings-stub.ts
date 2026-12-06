@@ -22,8 +22,4 @@ export class ReadingsStub implements Readings {
   usageError(): UsageError | undefined {
     return this.lastUsageError;
   }
-
-  viewedAgent(): string | undefined {
-    return undefined;
-  }
 }
