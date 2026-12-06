@@ -1,13 +1,14 @@
 import type { Clock } from "./clock.ts";
 import type { ContextReader } from "./context-reader.ts";
 import type { Readings } from "./readings.ts";
+import type { Recorder } from "./recorder.ts";
 import type { ContextReading, ReadError, UsageReading, Wait } from "./reading.ts";
 import type { UsageReader } from "./usage-reader.ts";
 import type { Warnings } from "./warnings.ts";
 
 const USAGE_INTERVAL = 60_000;
 
-export class ReadingsStore implements Readings {
+export class ReadingsStore implements Readings, Recorder {
   private latestContext: ContextReading | undefined;
   private latestUsage: UsageReading | undefined;
   private latestReadError: ReadError | undefined;

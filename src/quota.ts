@@ -1,13 +1,8 @@
-import type {
-  AgentViewChangedEvent,
-  AutoRetryStartEvent,
-  ExtensionAPI,
-  ExtensionContext,
-} from "@oh-my-pi/pi-coding-agent";
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import type { ResolvedSettings } from "./settings/resolved-settings.ts";
-import type { Wait } from "./readings/reading.ts";
 import { AttentionStatusPart } from "./attention/attention-status-part.ts";
 import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";
+import { ChipLifecycle } from "./lifecycle/chip-lifecycle.ts";
 import { ChipRefresher } from "./status/chip-refresher.ts";
 import { ContextStatusPart } from "./context/context-status-part.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
@@ -18,23 +13,10 @@ import { QuotaCommand } from "./command/quota-command.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
-import { isActingCopy } from "./status/acting-copy.ts";
 import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
 import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
-type Context = Pick<
-  ExtensionContext,
-  | "ui"
-  | "hasUI"
-  | "agent"
-  | "model"
-  | "getContextUsage"
-  | "sessionManager"
-  | "modelRegistry"
-  | "setTimeout"
-  | "setInterval"
->;
 
 export interface OmpInternals {
   ceilingPercentOf(model: ContextModel): number | null;
@@ -47,13 +29,15 @@ export function quotaWith(
   internals: OmpInternals,
   output: { columns?: number },
 ): void {
-  let current: Context | undefined;
-  const context = (): Context => current!;
+  const context = () => lifecycle.context();
   const clock = new SystemClock();
   const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
-  const contextReader = new OmpContextReader({ main: context, ...internals });
-  const usageReader = new OmpUsageReader(context);
-  const store = new ReadingsStore(contextReader, usageReader, clock, surface);
+  const store = new ReadingsStore(
+    new OmpContextReader({ main: context, ...internals }),
+    new OmpUsageReader(context),
+    clock,
+    surface,
+  );
   const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(
     store,
@@ -66,84 +50,12 @@ export function quotaWith(
     ],
     surface,
   );
-
-  const acting =
-    <E>(handler: (event: E) => void) =>
-    (event: E, ctx: Context): void => {
-      if (!isActingCopy(ctx.agent.kind, ctx.hasUI)) return;
-      current = ctx;
-      handler(event);
-    };
-  const update = () => {
-    store.sampleContext();
-    refresher.refresh();
-    context().setTimeout(async () => {
-      if (await store.sampleUsage()) refresher.refresh();
-    }, 0);
-  };
-
-  omp.on("turn_end", acting(update));
-  omp.on("session_switch", acting(update));
-  omp.on("session_compact", acting(update));
-  omp.on("auto_compaction_end", acting(update));
-
-  let ticking = false;
-  omp.on(
-    "session_start",
-    acting(() => {
-      for (const notice of settings.notices) surface.warn(notice);
-      update();
-      if (ticking) return;
-      ticking = true;
-      context().setInterval(update, 5_000);
-    }),
-  );
-
-  const waitFor = (opened: string, closed: string, key: string, wait: () => Wait) => {
-    omp.on(
-      opened as "turn_end",
-      acting(() => (store.openWait(key, wait()), refresher.refresh())),
-    );
-    omp.on(
-      closed as "turn_end",
-      acting(() => (store.closeWait(key), refresher.refresh())),
-    );
-  };
-  waitFor("tool_approval_requested", "tool_approval_resolved", "approval", () => ({
-    kind: "approval",
-    since: clock.now(),
-  }));
-  waitFor("plan_review_requested", "plan_review_resolved", "plan review", () => ({
-    kind: "plan review",
-    since: clock.now(),
-  }));
-
-  omp.on(
-    "auto_retry_start",
-    acting(({ attempt, maxAttempts }: AutoRetryStartEvent) => {
-      store.openWait("retry", { kind: "retry", attempt, maxAttempts });
-      refresher.refresh();
-    }),
-  );
-  omp.on(
-    "auto_retry_end",
-    acting(() => {
-      store.closeWait("retry");
-      refresher.refresh();
-    }),
-  );
-
-  omp.on(
-    "agent_view_changed",
-    acting(({ agentId }: AgentViewChangedEvent) => {
-      store.view(agentId);
-      update();
-    }),
-  );
+  const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
+  lifecycle.attach(omp);
 
   const command = new QuotaCommand(store, clock);
   omp.registerCommand("quota", {
-    description: "Show what omp-quota last read: context, usage and the last usage error",
+    description: "Show what omp-quota last read: context, usage and the last read errors",
     handler: async (_args, ctx) => ctx.ui.notify(command.text(), "info"),
   });
 }
