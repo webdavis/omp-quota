@@ -77,14 +77,28 @@ test("an approval opens a wait from its request until it is answered", async () 
   const { omp, recorder, clock } = makeSUT();
   clock.time = 7;
 
-  await omp.emit("tool_approval_requested");
-  await omp.emit("tool_approval_resolved");
+  await omp.emit("tool_approval_requested", { toolCallId: "call-1" });
+  await omp.emit("tool_approval_resolved", { toolCallId: "call-1" });
 
   expect(recorder.messages).toEqual([
-    { openWait: ["approval", { kind: "approval", since: 7 }] },
+    { openWait: ["call-1", { kind: "approval", since: 7 }] },
     "refresh",
-    { closeWait: "approval" },
+    { closeWait: "call-1" },
     "refresh",
+  ]);
+});
+
+test("answering one approval leaves another open", async () => {
+  const { omp, recorder } = makeSUT();
+  await omp.emit("tool_approval_requested", { toolCallId: "call-1" });
+  await omp.emit("tool_approval_requested", { toolCallId: "call-2" });
+
+  await omp.emit("tool_approval_resolved", { toolCallId: "call-1" });
+
+  expect(recorder.messages.filter((message) => typeof message === "object")).toEqual([
+    { openWait: ["call-1", { kind: "approval", since: 0 }] },
+    { openWait: ["call-2", { kind: "approval", since: 0 }] },
+    { closeWait: "call-1" },
   ]);
 });
 

@@ -3,6 +3,8 @@ import type {
   AutoRetryStartEvent,
   ExtensionAPI,
   ExtensionContext,
+  ToolApprovalRequestedEvent,
+  ToolApprovalResolvedEvent,
 } from "@oh-my-pi/pi-coding-agent";
 import type { Clock } from "../readings/clock.ts";
 import type { Recorder } from "../readings/recorder.ts";
@@ -38,11 +40,13 @@ export class ChipLifecycle {
     );
     omp.on(
       "tool_approval_requested",
-      this.acting(() => this.openWait("approval", { kind: "approval", since: this.clock.now() })),
+      this.acting(({ toolCallId }: ToolApprovalRequestedEvent) =>
+        this.openWait(toolCallId, { kind: "approval", since: this.clock.now() }),
+      ),
     );
     omp.on(
       "tool_approval_resolved",
-      this.acting(() => this.closeWait("approval")),
+      this.acting(({ toolCallId }: ToolApprovalResolvedEvent) => this.closeWait(toolCallId)),
     );
     omp.on(
       "plan_review_requested",
