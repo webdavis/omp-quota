@@ -1,0 +1,67 @@
+import type { UsageReport } from "@oh-my-pi/pi-ai";
+
+type Handler = (event: never, ctx: never) => unknown;
+
+export class OmpSpy {
+  statuses: (string | undefined)[] = [];
+  notifications: string[] = [];
+  intervals: number[] = [];
+  readonly events: string[] = [];
+  agentKind: "main" | "sub" = "main";
+  tokens = 170_000;
+  reports: Pick<UsageReport, "limits" | "metadata">[] = [];
+  private readonly handlers = new Map<string, Handler>();
+  private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
+  private readonly pending: (() => unknown)[] = [];
+  private readonly ui = {
+    setStatus: (_key: string, text: string | undefined) => {
+      this.statuses.push(text);
+    },
+    notify: (message: string) => {
+      this.notifications.push(message);
+    },
+    theme: { fg: (_color: string, text: string) => text },
+  };
+
+  on = (event: string, handler: Handler): void => {
+    this.events.push(event);
+    this.handlers.set(event, handler);
+  };
+
+  registerCommand = (name: string, options: { handler: (args: string, ctx: never) => unknown }): void => {
+    this.commands.set(name, options.handler);
+  };
+
+  async emit(event: string, payload: object = {}): Promise<void> {
+    await this.handlers.get(event)?.({ type: event, ...payload } as never, this.context() as never);
+    while (this.pending.length > 0) await this.pending.shift()!();
+  }
+
+  async runCommand(name: string): Promise<void> {
+    await this.commands.get(name)!("", this.context() as never);
+  }
+
+  private context() {
+    return {
+      ui: this.ui,
+      hasUI: true,
+      agent: { kind: this.agentKind, id: "Main", name: "main" },
+      model: { provider: "anthropic", contextWindow: 1_000_000 },
+      getContextUsage: () => ({ tokens: this.tokens, contextWindow: 1_000_000, percent: this.tokens / 10_000 }),
+      sessionManager: { getSessionId: () => "session-1" },
+      modelRegistry: {
+        getProviderBaseUrl: () => undefined,
+        authStorage: {
+          usage: { reports: async () => this.reports },
+          oauth: { accounts: () => [] },
+        },
+      },
+      setTimeout: (run: () => unknown) => {
+        this.pending.push(run);
+      },
+      setInterval: (_run: () => unknown, milliseconds: number) => {
+        this.intervals.push(milliseconds);
+      },
+    };
+  }
+}

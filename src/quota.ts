@@ -1,0 +1,82 @@
+import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
+import type { ResolvedSettings } from "./settings/resolved-settings.ts";
+import { AttentionStatusPart } from "./attention/attention-status-part.ts";
+import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";
+import { ChipLifecycle } from "./lifecycle/chip-lifecycle.ts";
+import { ChipRefresher } from "./status/chip-refresher.ts";
+import { ContextStatusPart } from "./context/context-status-part.ts";
+import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
+import { OmpSettings } from "./settings/omp-settings.ts";
+import { OmpStatusSurface } from "./status/omp-status-surface.ts";
+import { ProcessPane } from "./status/process-pane.ts";
+import { QuotaCommand } from "./command/quota-command.ts";
+import { ReadingsStore } from "./readings/readings-store.ts";
+import { SystemClock } from "./readings/system-clock.ts";
+import { UsageStatusPart } from "./usage/usage-status-part.ts";
+import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
+import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
+
+type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
+
+export interface OmpInternals {
+  ceilingPercentOf(model: ContextModel): number | null;
+  agent(agentId: string): ContextSource | undefined;
+}
+
+export function quotaWith(
+  omp: Omp,
+  settings: ResolvedSettings,
+  internals: OmpInternals,
+  output: { columns?: number },
+): void {
+  const context = () => lifecycle.context();
+  const clock = new SystemClock();
+  const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
+  const store = new ReadingsStore(
+    new OmpContextReader({ main: context, ...internals }),
+    new OmpUsageReader(context),
+    clock,
+    surface,
+  );
+  const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
+  const refresher = new ChipRefresher(
+    store,
+    clock,
+    new ProcessPane(output),
+    [
+      new AttentionStatusPart(),
+      new ContextStatusPart(points),
+      new UsageStatusPart(points, { long: settings.showLongWindowsAt, short: settings.showShortWindowsAt }),
+    ],
+    surface,
+  );
+  const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
+  lifecycle.attach(omp);
+
+  const command = new QuotaCommand(store, clock);
+  omp.registerCommand("quota", {
+    description: "Show what omp-quota last read: context, usage and the last read errors",
+    handler: async (_args, ctx) => ctx.ui.notify(command.text(), "info"),
+  });
+}
+
+export default async function quota(omp: ExtensionAPI): Promise<void> {
+  const settings = await new OmpSettings(new OmpPluginSettingsStore()).resolve(process.cwd());
+  const { getSessionCompactionBoundaries } = await import("@oh-my-pi/pi-coding-agent/session/context-usage-runtime");
+  const { AgentRegistry } = await import("@oh-my-pi/pi-coding-agent/registry/agent-registry");
+  const { isLocalAgentSession } = await import("@oh-my-pi/pi-coding-agent/session/agent-session-handle");
+  quotaWith(
+    omp,
+    settings,
+    {
+      ceilingPercentOf: (model) =>
+        getSessionCompactionBoundaries(omp.pi.settings, model.contextWindow ?? 0, model as never)?.thresholdPercent ??
+        null,
+      agent: (agentId) => {
+        const session = AgentRegistry.global().get(agentId)?.session;
+        return session && isLocalAgentSession(session) ? session : undefined;
+      },
+    },
+    process.stdout,
+  );
+}

@@ -1,0 +1,56 @@
+import { expect, test } from "bun:test";
+import { ContextStatusPart } from "../../../src/context/context-status-part.ts";
+import { aContext, aSnapshot } from "../../helpers/a-snapshot.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+
+test("says the share of the ceiling", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: 50 }) }))).toEqual([
+    { text: "ctx 34%" },
+  ]);
+});
+
+test("says the share of the window when there is no ceiling", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: "off" }) }))).toEqual([
+    { text: "ctx 17%" },
+  ]);
+});
+
+test("says the token count when the ceiling cannot be read", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(aSnapshot({ context: aContext({ tokens: 250_400, ceilingPercentOfWindow: "unreadable" }) })),
+  ).toEqual([{ text: "ctx 250K" }]);
+});
+
+test("says a dash when the agent on screen has no reading", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot())).toEqual([{ text: "ctx –", tone: "dim" }]);
+});
+
+test("marks the double price past the long-context threshold", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ tokens: 200_001, longContextThreshold: 200_000 }) }))).toEqual([
+    { text: "ctx 34% 2×" },
+  ]);
+});
+
+test("takes the tone of its share", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 40, ceilingPercentOfWindow: 50 }) }))).toEqual([
+    { text: "ctx 80%", tone: "warning" },
+  ]);
+});
+
+function makeSUT() {
+  const sut = new ContextStatusPart({ warnAt: 80, alertAt: 95 });
+  trackForMemoryLeaks(sut, "ContextStatusPart");
+  return sut;
+}
