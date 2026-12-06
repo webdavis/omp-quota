@@ -56,7 +56,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:omp": "bun test test/omp",
-    "verify": "bun run test && bun run typechecker && bun run format:check"
+    "verify": "bun run test && bun run typechecker && bun run format:check",
+    "workflows:check": "actionlint && GH_TOKEN=$(gh auth token) zizmor .github/workflows",
+    "scripts:check": "shellcheck scripts/*.sh && shfmt -d -i 2 scripts/*.sh"
   },
   "devDependencies": {
     "@oh-my-pi/pi-coding-agent": "19.4.1",

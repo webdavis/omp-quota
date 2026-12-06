@@ -1,6 +1,6 @@
 # omp-quota
 
-This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts: what the session waits on, how full the context is, and how much of your subscription you have used.
+This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts. The parts are what the session waits on, how full the context is, and how much of your subscription you have used.
 
 ```text
 ? 3m · ctx 34% · 7d 45% · Fable 62%  3d
@@ -16,7 +16,7 @@ Restart omp after the install.
 
 ## Use
 
-There's nothing to do. The status shows for the main agent in omp's interactive screen.
+There is nothing to do. The status shows for the main agent in omp's interactive screen.
 
 | Part      | Example      | Meaning                                                                      |
 | --------- | ------------ | ---------------------------------------------------------------------------- |
@@ -28,12 +28,12 @@ There's nothing to do. The status shows for the main agent in omp's interactive 
 | Usage     | `7d 45%`     | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
 | Usage     | ` 3d`       | The windows before it reset in 3 days                                        |
 
-- With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting can't be read, it is the token count, as in `ctx 250K`.
+- With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting cannot be read, it is the token count, as in `ctx 250K`.
 - While a subagent is on screen, `ctx` is that subagent's.
 - A window of a day or longer shows from 30% used, and a shorter one from 50%. At most the two windows nearest their limits show.
 - A figure turns to your theme's warning color at 80%, and to its error color at 95%, where it also gets a `!`.
 - A usage reading older than 12 minutes is dim.
-- On a narrow pane the status shortens: under 160 columns a tier's name becomes its first letter, under 140 the reset time goes, and under 120 usage goes.
+- On a narrow pane the status shortens. Under 160 columns a tier's name becomes its first letter. Under 140 columns the reset time goes. Under 120 columns usage goes.
 
 Run `/quota` to see what the extension last read, how old it is, and the last context and usage errors.
 
@@ -59,7 +59,7 @@ statusLine:
 omp plugin config set @webdavis/omp-quota showLongWindowsAt 0
 ```
 
-A change applies once you restart omp. A value that isn't a number from 0 to 100 gives the default, and the extension says so when the session starts.
+A change applies once you restart omp. A value that is not a number from 0 to 100 gives the default, and the extension says so when the session starts.
 
 ## Limits
 
@@ -79,16 +79,35 @@ bun run typechecker        # runs the TypeScript type-checker on src/ and test/
 bun run format             # formats the files with Prettier
 bun run format:check       # checks the format and changes no file
 bun run verify             # runs the CI checks: the tests, the type-checker and the format check
+bun run workflows:check    # runs actionlint and zizmor on the GitHub Actions workflows
+bun run scripts:check      # runs shellcheck and shfmt on the shell scripts
+```
+
+`workflows:check` needs `actionlint` and `zizmor`. They are separate programs, not dependencies. Install them:
+
+```sh
+brew install actionlint zizmor
+```
+
+`workflows:check` also needs a `gh` login. Then zizmor can do the audits that call the GitHub API, as CI does. Log in:
+
+```sh
+gh auth login
+```
+
+`scripts:check` needs `shellcheck` and `shfmt`. They are separate programs, not dependencies. Install them:
+
+```sh
+brew install shellcheck shfmt
 ```
 
 ## Release
 
-Each merge to `main` releases the package. The `publish` workflow runs the CI checks, then picks the next version from the commits since the last release:
+Each merge to `main` makes a release. No manual step is necessary. The `publish` workflow does these steps:
 
-| Commits since the last release      | Version bump |
-| ----------------------------------- | ------------ |
-| A breaking change, such as `feat!:` | major        |
-| A `feat:` commit                    | minor        |
-| Anything else                       | patch        |
+1. It does the checks.
+2. It calculates the next version from the commits since the last git tag. A breaking change increases the first number. A `feat` commit increases the second number. All other commits increase the third number.
+3. It writes the version to `package.json`, commits the change to `main` and creates a git tag for the commit. The commit and the git tag are signed.
+4. It publishes the package to npm and creates the GitHub release.
 
-It commits the version to `main` with a signed `chore: release` commit, tags it, publishes the package to npm, and creates the GitHub release.
+After a merge, pull `main` to get the version commit.
