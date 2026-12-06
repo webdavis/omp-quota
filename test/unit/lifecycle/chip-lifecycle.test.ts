@@ -63,6 +63,16 @@ test("the session start warns each settings notice, updates and starts one tick 
   ]);
 });
 
+test("a session that starts after a shutdown starts a new tick", async () => {
+  const { omp } = makeSUT();
+  await omp.emit("session_start");
+  await omp.emit("session_shutdown");
+
+  await omp.emit("session_start");
+
+  expect(omp.intervals).toEqual([5_000, 5_000]);
+});
+
 test("each tick updates the chip", async () => {
   const { omp, recorder } = makeSUT();
   await omp.emit("session_start");

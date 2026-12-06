@@ -111,6 +111,7 @@ test("listens for every event the design names", () => {
       "plan_review_requested",
       "plan_review_resolved",
       "session_compact",
+      "session_shutdown",
       "session_start",
       "session_switch",
       "tool_approval_requested",

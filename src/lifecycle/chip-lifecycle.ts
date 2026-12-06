@@ -41,6 +41,12 @@ export class ChipLifecycle {
       this.acting(() => this.start()),
     );
     omp.on(
+      "session_shutdown",
+      this.acting(() => {
+        this.ticking = false;
+      }),
+    );
+    omp.on(
       "tool_approval_requested",
       this.acting(({ toolCallId }: ToolApprovalRequestedEvent) =>
         this.openWait(toolCallId, { kind: "approval", since: this.clock.now() }),
