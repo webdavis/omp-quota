@@ -83,5 +83,12 @@ bun run verify             # runs the CI checks: the tests, the type-checker and
 
 ## Release
 
-1. Change `version` in `package.json`. Merge the change to `main` in a pull request.
-2. Push a tag. The tag name is `v` and then the version. The tag publishes the package to npm and creates the GitHub release.
+Each merge to `main` releases the package. The `publish` workflow runs the CI checks, then picks the next version from the commits since the last release:
+
+| Commits since the last release      | Version bump |
+| ----------------------------------- | ------------ |
+| A breaking change, such as `feat!:` | major        |
+| A `feat:` commit                    | minor        |
+| Anything else                       | patch        |
+
+It commits the version to `main` with a signed `chore: release` commit, tags it, publishes the package to npm, and creates the GitHub release.
