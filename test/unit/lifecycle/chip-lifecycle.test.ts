@@ -106,13 +106,13 @@ test("a plan review opens a wait from its request until it is answered", async (
   const { omp, recorder, clock } = makeSUT();
   clock.time = 7;
 
-  await omp.emit("plan_review_requested");
-  await omp.emit("plan_review_resolved");
+  await omp.emit("plan_review_requested", { reviewId: "review-1" });
+  await omp.emit("plan_review_resolved", { reviewId: "review-1" });
 
   expect(recorder.messages).toEqual([
-    { openWait: ["plan review", { kind: "plan review", since: 7 }] },
+    { openWait: ["review-1", { kind: "plan review", since: 7 }] },
     "refresh",
-    { closeWait: "plan review" },
+    { closeWait: "review-1" },
     "refresh",
   ]);
 });

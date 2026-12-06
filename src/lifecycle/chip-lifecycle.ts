@@ -3,6 +3,8 @@ import type {
   AutoRetryStartEvent,
   ExtensionAPI,
   ExtensionContext,
+  PlanReviewRequestedEvent,
+  PlanReviewResolvedEvent,
   ToolApprovalRequestedEvent,
   ToolApprovalResolvedEvent,
 } from "@oh-my-pi/pi-coding-agent";
@@ -50,11 +52,13 @@ export class ChipLifecycle {
     );
     omp.on(
       "plan_review_requested",
-      this.acting(() => this.openWait("plan review", { kind: "plan review", since: this.clock.now() })),
+      this.acting(({ reviewId }: PlanReviewRequestedEvent) =>
+        this.openWait(reviewId, { kind: "plan review", since: this.clock.now() }),
+      ),
     );
     omp.on(
       "plan_review_resolved",
-      this.acting(() => this.closeWait("plan review")),
+      this.acting(({ reviewId }: PlanReviewResolvedEvent) => this.closeWait(reviewId)),
     );
     omp.on(
       "auto_retry_start",
