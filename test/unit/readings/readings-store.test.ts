@@ -117,6 +117,16 @@ test("gives no context and warns when the context read fails", () => {
   ]);
 });
 
+test("keeps a failed context read's error with its time", () => {
+  const { sut, contextReader, clock } = makeSUT();
+  contextReader.failure = new Error("no session");
+  clock.time = 5;
+
+  sut.sampleContext();
+
+  expect(sut.contextError()).toEqual({ message: "no session", at: 5 });
+});
+
 test("gives a wait it opened until it is closed", () => {
   const { sut } = makeSUT();
 

@@ -11,6 +11,7 @@ export class ReadingsStore implements Readings {
   private latestContext: ContextReading | undefined;
   private latestUsage: UsageReading | undefined;
   private latestUsageError: UsageError | undefined;
+  private latestContextError: UsageError | undefined;
   private readonly open = new Map<string, Wait>();
   private viewed: string | undefined;
   private lastUsageAttempt: number | undefined;
@@ -32,6 +33,10 @@ export class ReadingsStore implements Readings {
 
   usageError(): UsageError | undefined {
     return this.latestUsageError;
+  }
+
+  contextError(): UsageError | undefined {
+    return this.latestContextError;
   }
 
   waits(): Wait[] {
@@ -56,6 +61,7 @@ export class ReadingsStore implements Readings {
       this.latestContext = this.contextReader.read(this.viewed);
     } catch (error) {
       this.latestContext = undefined;
+      this.latestContextError = { message: messageOf(error), at: this.clock.now() };
       this.warnings.warn(`omp-quota: couldn't read the context: ${messageOf(error)}`);
     }
   }
