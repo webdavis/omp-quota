@@ -5,7 +5,7 @@ import type {
   ExtensionContext,
 } from "@oh-my-pi/pi-coding-agent";
 import type { ResolvedSettings } from "./settings/resolved-settings.ts";
-import type { Wait } from "./readings/snapshot.ts";
+import type { Wait } from "./readings/reading.ts";
 import { ActiveAccountUsageReader } from "./usage/active-account-usage-reader.ts";
 import { AttentionStatusPart } from "./attention/attention-status-part.ts";
 import { ChangedOnlyStatusSurface } from "./status/changed-only-status-surface.ts";

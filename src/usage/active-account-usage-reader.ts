@@ -1,5 +1,5 @@
 import type { UsageReader } from "../readings/usage-reader.ts";
-import type { UsageWindow } from "../readings/snapshot.ts";
+import type { UsageWindow } from "../readings/reading.ts";
 import type { Accounts } from "./accounts.ts";
 import type { UsageReports } from "./usage-reports.ts";
 

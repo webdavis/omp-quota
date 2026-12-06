@@ -1,4 +1,4 @@
-import type { ContextReading } from "./snapshot.ts";
+import type { ContextReading } from "./reading.ts";
 
 export interface ContextReader {
   read(agentId: string | undefined): ContextReading | undefined;

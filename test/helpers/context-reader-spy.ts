@@ -1,5 +1,5 @@
 import type { ContextReader } from "../../src/readings/context-reader.ts";
-import type { ContextReading } from "../../src/readings/snapshot.ts";
+import type { ContextReading } from "../../src/readings/reading.ts";
 
 export class ContextReaderSpy implements ContextReader {
   messages: { read: string | undefined }[] = [];

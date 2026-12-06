@@ -1,4 +1,5 @@
-import type { ContextReading, Snapshot, UsageReading, UsageWindow } from "../../src/readings/snapshot.ts";
+import type { ContextReading, UsageReading, UsageWindow } from "../../src/readings/reading.ts";
+import type { Snapshot } from "../../src/status/status-part.ts";
 import { A_WIDE_PANE } from "./pane-widths.ts";
 import { A_DAY, AN_HOUR } from "./usage-times.ts";
 

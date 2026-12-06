@@ -1,5 +1,5 @@
 import type { UsageReader } from "../../src/readings/usage-reader.ts";
-import type { UsageWindow } from "../../src/readings/snapshot.ts";
+import type { UsageWindow } from "../../src/readings/reading.ts";
 
 export class UsageReaderSpy implements UsageReader {
   messages: "read"[] = [];

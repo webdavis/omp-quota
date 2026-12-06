@@ -1,5 +1,5 @@
 import type { UsageLimit, UsageReport } from "@oh-my-pi/pi-ai";
-import type { UsageWindow } from "../readings/snapshot.ts";
+import type { UsageWindow } from "../readings/reading.ts";
 import type { AccountWindows, UsageReports } from "./usage-reports.ts";
 
 export interface OmpUsageContext {

@@ -1,4 +1,4 @@
-import type { Snapshot } from "../../src/readings/snapshot.ts";
+import type { Snapshot } from "../../src/status/status-part.ts";
 import type { StatusPart } from "../../src/status/status-part.ts";
 import type { StatusPiece } from "../../src/status/status-piece.ts";
 

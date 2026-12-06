@@ -1,5 +1,5 @@
 import type { ContextReader } from "../readings/context-reader.ts";
-import type { ContextReading } from "../readings/snapshot.ts";
+import type { ContextReading } from "../readings/reading.ts";
 
 export interface ContextModel {
   contextWindow: number | null;

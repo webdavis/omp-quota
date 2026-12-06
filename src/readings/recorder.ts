@@ -1,4 +1,4 @@
-import type { ContextReading, UsageError, UsageReading, Wait } from "./snapshot.ts";
+import type { ContextReading, UsageError, UsageReading, Wait } from "./reading.ts";
 
 export interface Recorder {
   recordContext(reading: ContextReading | undefined): void;

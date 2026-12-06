@@ -1,4 +1,5 @@
-import type { Snapshot, UsageWindow } from "../readings/snapshot.ts";
+import type { UsageWindow } from "../readings/reading.ts";
+import type { Snapshot } from "../status/status-part.ts";
 import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";

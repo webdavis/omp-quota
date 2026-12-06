@@ -1,4 +1,4 @@
-import type { UsageWindow } from "../readings/snapshot.ts";
+import type { UsageWindow } from "../readings/reading.ts";
 
 export interface AccountWindows {
   credentialId?: number;

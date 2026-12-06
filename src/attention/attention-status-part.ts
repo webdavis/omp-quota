@@ -1,4 +1,5 @@
-import type { Snapshot, Wait } from "../readings/snapshot.ts";
+import type { Wait } from "../readings/reading.ts";
+import type { Snapshot } from "../status/status-part.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 

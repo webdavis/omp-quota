@@ -21,14 +21,6 @@ export interface UsageReading {
 export type Wait =
   { kind: "approval" | "plan review"; since: number } | { kind: "retry"; attempt: number; maxAttempts: number };
 
-export interface Snapshot {
-  now: number;
-  columns: number;
-  context?: ContextReading;
-  usage?: UsageReading;
-  waits: Wait[];
-}
-
 export interface UsageError {
   message: string;
   at: number;

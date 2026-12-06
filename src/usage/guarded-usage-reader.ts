@@ -1,5 +1,5 @@
 import type { UsageReader } from "../readings/usage-reader.ts";
-import type { UsageWindow } from "../readings/snapshot.ts";
+import type { UsageWindow } from "../readings/reading.ts";
 import type { StatusSurface } from "../status/status-surface.ts";
 
 export class GuardedUsageReader implements UsageReader {
