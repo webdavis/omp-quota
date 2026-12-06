@@ -1,6 +1,6 @@
 {
   "name": "@webdavis/omp-quota",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Show context use, subscription usage and waits as one chip in omp's status line.",
   "keywords": [
     "omp",
