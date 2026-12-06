@@ -1,6 +1,6 @@
 # omp-quota
 
-This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts: what the session waits on, how full the context is, and how much of your subscription you have used.
+This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts. The parts are what the session waits on, how full the context is, and how much of your subscription you have used.
 
 ```text
 ? 3m · ctx 34% · 7d 45% · Fable 62%  3d
@@ -16,7 +16,7 @@ Restart omp after the install.
 
 ## Use
 
-There's nothing to do. The status shows for the main agent in omp's interactive screen.
+There is nothing to do. The status shows for the main agent in omp's interactive screen.
 
 | Part      | Example      | Meaning                                                                      |
 | --------- | ------------ | ---------------------------------------------------------------------------- |
@@ -28,12 +28,12 @@ There's nothing to do. The status shows for the main agent in omp's interactive 
 | Usage     | `7d 45%`     | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
 | Usage     | ` 3d`       | The windows before it reset in 3 days                                        |
 
-- With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting can't be read, it is the token count, as in `ctx 250K`.
+- With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting cannot be read, it is the token count, as in `ctx 250K`.
 - While a subagent is on screen, `ctx` is that subagent's.
 - A window of a day or longer shows from 30% used, and a shorter one from 50%. At most the two windows nearest their limits show.
 - A figure turns to your theme's warning color at 80%, and to its error color at 95%, where it also gets a `!`.
 - A usage reading older than 12 minutes is dim.
-- On a narrow pane the status shortens: under 160 columns a tier's name becomes its first letter, under 140 the reset time goes, and under 120 usage goes.
+- On a narrow pane the status shortens. Under 160 columns a tier's name becomes its first letter. Under 140 columns the reset time goes. Under 120 columns usage goes.
 
 Run `/quota` to see what the extension last read, how old it is, and the last context and usage errors.
 
@@ -59,7 +59,7 @@ statusLine:
 omp plugin config set @webdavis/omp-quota showLongWindowsAt 0
 ```
 
-A change applies once you restart omp. A value that isn't a number from 0 to 100 gives the default, and the extension says so when the session starts.
+A change applies once you restart omp. A value that is not a number from 0 to 100 gives the default, and the extension says so when the session starts.
 
 ## Limits
 
