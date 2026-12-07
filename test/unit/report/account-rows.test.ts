@@ -27,3 +27,9 @@ test("marks the account this session uses, under its heading", () => {
   expect(inUse[1]).toEqual({ key: "", value: [{ text: "▶ this session's account", tone: "accent" }] });
   expect(other).toHaveLength(1);
 });
+
+test("lists the account's windows under it", () => {
+  const account = anAccount({ inUse: false, windows: [aLongWindow(), aLongWindow({ tier: "fable" })] });
+
+  expect(accountRowsOf(account, NOW, aStyle()).map(({ key }) => key)).toEqual(["claude", "this-week", "fable"]);
+});
