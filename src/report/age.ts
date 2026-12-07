@@ -1,5 +1,4 @@
-const A_SECOND = 1_000;
-const A_MINUTE = 60 * A_SECOND;
+import { A_MINUTE, A_SECOND } from "./durations.ts";
 
 export function ageOf(at: number, now: number): string {
   const age = now - at;

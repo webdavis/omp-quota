@@ -1,6 +1,4 @@
-const A_MINUTE = 60_000;
-const AN_HOUR = 60 * A_MINUTE;
-const A_DAY = 24 * AN_HOUR;
+import { A_DAY, A_MINUTE, AN_HOUR } from "./durations.ts";
 
 export function timeLeftOf(milliseconds: number): string {
   const days = Math.floor(milliseconds / A_DAY);
