@@ -5,5 +5,5 @@ export function resetTextOf(resetsAt: number, now: number, timeZone: string | un
     .formatToParts(resetsAt)
     .reduce<Record<string, string>>((named, { type, value }) => ({ ...named, [type]: value }), {});
   const moment = `${parts.weekday} ${parts.hour}:${parts.minute} ${parts.dayPeriod}`;
-  return `resets ${moment} (in ${timeLeftOf(resetsAt - now)})`;
+  return resetsAt > now ? `resets ${moment} (in ${timeLeftOf(resetsAt - now)})` : `resets ${moment}`;
 }

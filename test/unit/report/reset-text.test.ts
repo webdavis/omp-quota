@@ -13,3 +13,7 @@ test("says the day and the time in the given time zone", () => {
     "resets Fri 10:00 PM (in 3d 4h)",
   );
 });
+
+test("leaves the time left out once the reset has passed", () => {
+  expect(resetTextOf(THE_SATURDAY_AFTER_AT_FOUR, THE_SATURDAY_AFTER_AT_FOUR, "UTC")).toBe("resets Sat 4:00 AM");
+});
