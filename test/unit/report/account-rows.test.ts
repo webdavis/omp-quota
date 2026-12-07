@@ -1,0 +1,15 @@
+import { expect, test } from "bun:test";
+import { accountRowsOf } from "../../../src/report/account-rows.ts";
+import { aLongWindow, anAccount } from "../../helpers/a-snapshot.ts";
+import { aStyle, textOfRow } from "../../helpers/report-rows.ts";
+
+const NOW = Date.UTC(2026, 11, 9);
+
+test("heads an account with its provider's name, its plan and its email", () => {
+  const account = anAccount({ provider: "anthropic", plan: "Max 20x", email: "owner@example.com", windows: [] });
+
+  expect(accountRowsOf(account, NOW, aStyle())[0]).toEqual({
+    key: "claude",
+    value: [{ text: "Max 20x, owner@example.com" }],
+  });
+});
