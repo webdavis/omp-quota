@@ -11,3 +11,9 @@ test("names the window, draws the bar and says the percent used", () => {
     value: [{ text: "█░░░░░░░░░  14% used" }],
   });
 });
+
+test("says when the window resets, after the percent", () => {
+  const row = windowRowOf(aLongWindow({ resetsAt: Date.UTC(2026, 11, 12, 4) }), NOW, aStyle());
+
+  expect(row.value[1]).toEqual({ text: "   resets Sat 4:00 AM (in 3d 4h)" });
+});
