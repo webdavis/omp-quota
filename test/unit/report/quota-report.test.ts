@@ -41,3 +41,9 @@ test("reports each account after the context, the one this session uses first", 
     "codex:          pro",
   ]);
 });
+
+test("says usage has not been read yet", () => {
+  const { sut } = makeSUT();
+
+  expect(textOfLines(sut.lines())).toEqual(["context-used:   not read yet", "", "usage:          not read yet"]);
+});
