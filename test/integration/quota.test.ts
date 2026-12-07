@@ -3,7 +3,7 @@ import { quotaWith } from "../../src/quota.ts";
 import { type ResolvedSettings, resolvedSettingsOf } from "../../src/settings/resolved-settings.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
-import { aLimit } from "../helpers/omp-usage-spy.ts";
+import { aReport } from "../helpers/omp-usage-spy.ts";
 
 test("shows the context share after a turn", async () => {
   const { omp } = makeSUT();
@@ -45,7 +45,7 @@ test("shows a settings notice when the session starts, and starts one timer for 
 
 test("adds usage to the chip once its read lands", async () => {
   const { omp } = makeSUT();
-  omp.reports = [{ limits: [aLimit()] }];
+  omp.reports = [aReport()];
 
   await omp.emit("turn_end");
 

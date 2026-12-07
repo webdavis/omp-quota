@@ -1,4 +1,4 @@
-import type { UsageReport } from "@oh-my-pi/pi-ai";
+import type { OmpUsageReport } from "../../src/usage/omp-usage-reader.ts";
 
 type Handler = (event: never, ctx: never) => unknown;
 
@@ -9,7 +9,7 @@ export class OmpSpy {
   readonly events: string[] = [];
   agentKind: "main" | "sub" = "main";
   tokens = 170_000;
-  reports: Pick<UsageReport, "limits" | "metadata">[] = [];
+  reports: OmpUsageReport[] = [];
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
   private readonly pending: (() => unknown)[] = [];

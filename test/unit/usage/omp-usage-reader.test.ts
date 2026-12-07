@@ -1,19 +1,25 @@
 import { expect, test } from "bun:test";
 import { OmpUsageReader } from "../../../src/usage/omp-usage-reader.ts";
-import { aLimit, OmpUsageSpy } from "../../helpers/omp-usage-spy.ts";
+import { aLimit, aReport, OmpUsageSpy } from "../../helpers/omp-usage-spy.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
-const FIRST = { metadata: { credentialId: 1 }, limits: [aLimit({ amount: { usedFraction: 0.4, unit: "percent" } })] };
-const SECOND = { metadata: { credentialId: 2 }, limits: [aLimit({ amount: { usedFraction: 0.7, unit: "percent" } })] };
+const FIRST = aReport({
+  metadata: { credentialId: 1 },
+  limits: [aLimit({ amount: { usedFraction: 0.4, unit: "percent" } })],
+});
+const SECOND = aReport({
+  metadata: { credentialId: 2 },
+  limits: [aLimit({ amount: { usedFraction: 0.7, unit: "percent" } })],
+});
 
-test("asks omp for this session's accounts and the active provider's usage, with its base address", async () => {
+test("asks omp for this session's accounts and for usage limited to no provider, with a base address", async () => {
   const { sut, omp } = makeSUT();
 
   await sut.read();
 
   expect(omp.messages).toEqual([
     { accounts: ["anthropic", "session-1"] },
-    { reports: { provider: "anthropic", baseUrl: "https://anthropic.example" } },
+    { reports: { limitedTo: {}, baseUrl: "https://anthropic.example" } },
   ]);
 });
 
@@ -27,7 +33,9 @@ test("reads nothing without a model", async () => {
 test("turns the usage limits of the only report into the windows of the account in use", async () => {
   const { sut, omp } = makeSUT();
   omp.reports = [
-    { limits: [aLimit(), aLimit({ scope: { provider: "anthropic", tier: "fable" } }), aLimit({ window: undefined })] },
+    aReport({
+      limits: [aLimit(), aLimit({ scope: { provider: "anthropic", tier: "fable" } }), aLimit({ window: undefined })],
+    }),
   ];
 
   expect(await sut.read()).toEqual([
