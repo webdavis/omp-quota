@@ -3,6 +3,7 @@ import type { Readings } from "../readings/readings.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { inReportOrder } from "./account-order.ts";
 import { accountRowsOf } from "./account-rows.ts";
+import { ageOf } from "./age.ts";
 import { contextRowsOf } from "./context-rows.ts";
 import { linesOf } from "./report-layout.ts";
 import type { ReportRow } from "./report-row.ts";
@@ -22,6 +23,7 @@ export class QuotaReport {
     const accounts = inReportOrder(usage?.accounts ?? []).map((account) =>
       accountRowsOf(account, this.clock.now(), this.style),
     );
-    return linesOf([contextRowsOf(this.readings.context()), ...(usage ? accounts : [NO_USAGE_YET])]);
+    const rows = linesOf([contextRowsOf(this.readings.context()), ...(usage ? accounts : [NO_USAGE_YET])]);
+    return usage ? [...rows, [], [{ text: `read ${ageOf(usage.readAt, this.clock.now())}`, tone: "dim" }]] : rows;
   }
 }

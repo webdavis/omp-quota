@@ -47,3 +47,11 @@ test("says usage has not been read yet", () => {
 
   expect(textOfLines(sut.lines())).toEqual(["context-used:   not read yet", "", "usage:          not read yet"]);
 });
+
+test("says the age of the usage reading once, as a dim line at the bottom", () => {
+  const { sut, readings, clock } = makeSUT();
+  readings.latestUsage = { readAt: 0, accounts: [anAccount({ windows: [aLongWindow()] })] };
+  clock.time = 2 * A_MINUTE;
+
+  expect(sut.lines().slice(-2)).toEqual([[], [{ text: "read 2m ago", tone: "dim" }]]);
+});
