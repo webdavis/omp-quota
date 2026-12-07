@@ -16,6 +16,8 @@ export interface UsageWindow {
 export interface UsageAccount {
   provider: string;
   inUse: boolean;
+  plan?: string;
+  email?: string;
   windows: UsageWindow[];
 }
 

@@ -91,6 +91,13 @@ test("gives every logged-in account, and marks only this session's as in use", a
   ]);
 });
 
+test("gives a Claude account's plan and email", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [aReport({ metadata: { subscriptionPlan: "Max 20x", email: "owner@example.com" } })];
+
+  expect((await sut.read())?.[0]).toMatchObject({ plan: "Max 20x", email: "owner@example.com" });
+});
+
 function makeSUT() {
   const omp = new OmpUsageSpy();
   const sut = new OmpUsageReader(() => omp);

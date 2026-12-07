@@ -34,9 +34,20 @@ export class OmpUsageReader implements UsageReader {
     return reports?.map((report) => ({
       provider: report.provider,
       inUse: report.provider === model.provider && report.metadata?.credentialId === account?.credentialId,
+      ...identityOf(report),
       windows: report.limits.flatMap(windowOf),
     }));
   }
+}
+
+function identityOf({ metadata }: OmpUsageReport): Pick<UsageAccount, "plan" | "email"> {
+  const plan = textOf(metadata?.subscriptionPlan);
+  const email = textOf(metadata?.email);
+  return { ...(plan === undefined ? {} : { plan }), ...(email === undefined ? {} : { email }) };
+}
+
+function textOf(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
 }
 
 function windowOf({ window, amount, scope }: UsageLimit): UsageWindow[] {
