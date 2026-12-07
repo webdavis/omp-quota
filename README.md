@@ -18,24 +18,49 @@ Restart omp after the install.
 
 There is nothing to do. The status shows for the main agent in omp's interactive screen.
 
-| Part      | Example      | Meaning                                                                      |
-| --------- | ------------ | ---------------------------------------------------------------------------- |
-| Attention | `? 3m`       | A tool approval or a plan review has waited on you for 3 minutes             |
-| Attention | `↻ 2/5`      | omp retries after a provider error: attempt 2 of 5                           |
-| Context   | `ctx 34%`    | The context holds 34% of what it can hold before omp compacts it             |
-| Context   | `ctx 58% 2×` | The tokens are past the model's long-context price threshold                 |
-| Context   | `ctx –`      | The agent on screen has no context to read                                   |
-| Usage     | `7d 45%`     | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
-| Usage     | ` 3d`       | The windows before it reset in 3 days                                        |
+| Part      | Example       | Meaning                                                                      |
+| --------- | ------------- | ---------------------------------------------------------------------------- |
+| Attention | `? 3m`        | A tool approval or a plan review has waited on you for 3 minutes             |
+| Attention | `↻ 2/5`       | omp retries after a provider error: attempt 2 of 5                           |
+| Context   | `ctx 34%`     | The context holds 34% of what it can hold before omp compacts it             |
+| Context   | `ctx 58% 2×`  | The tokens are past the model's long-context price threshold                 |
+| Context   | `ctx –`       | The agent on screen has no context to read                                   |
+| Usage     | `Max 20x`     | The plan of the account this session uses, as omp reports it                 |
+| Usage     | `Max 20x you` | The plan, then the name before the `@` of that account's email               |
+| Usage     | `7d 45%`      | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
+| Usage     | ` 3d`        | The windows before it reset in 3 days                                        |
 
 - With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting cannot be read, it is the token count, as in `ctx 250K`.
 - While a subagent is on screen, `ctx` is that subagent's.
 - A window of a day or longer shows from 30% used, and a shorter one from 50%. At most the two windows nearest their limits show.
 - A figure turns to your theme's warning color at 80%, and to its error color at 95%, where it also gets a `!`.
 - A usage reading older than 12 minutes is dim.
-- On a narrow pane the status shortens. Under 160 columns a tier's name becomes its first letter. Under 140 columns the reset time goes. Under 120 columns usage goes.
+- On a narrow pane the status shortens. Under 200 columns the user part of the account's email goes, the `you` of `Max 20x you`. Under 160 columns the plan goes and a tier's name becomes its first letter. Under 140 columns the reset time goes. Under 120 columns usage goes.
 
-Run `/quota` to see what the extension last read, how old it is, and the last context and usage errors.
+### The report
+
+Run `/quota` to see what the extension last read:
+
+```text
+context-used:       27,871 of 1,000,000 tokens (3% of the window)
+compacts-at:        500,000 tokens (50% of the window)
+until-compaction:   472,129 tokens
+
+claude:             Max 20x, you@example.com
+                    ▶ this session's account
+this-week:          █░░░░░░░░░  18% used   resets Sat 4:00 AM (in 3d 4h)
+fable:              ████████░░  83% used   resets Sat 4:00 AM (in 3d 4h)
+
+codex:              pro, you@example.com
+this-week:          ░░░░░░░░░░   3% used   resets Mon 1:00 AM (in 5d 1h)
+
+read 2m ago
+```
+
+- The report lists every account omp is logged in to, with the one this session uses first.
+- A bar fills one cell for each full tenth used. The bar and its percent turn to the warning and error colors at the same percents as the status.
+- A reset shows in your computer's time zone.
+- The dim last line is the age of the usage reading. After a failed read, a `last-usage-error` or `last-context-error` row gives the error and its age.
 
 ### Where it shows
 
