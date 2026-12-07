@@ -23,3 +23,21 @@ test("reports the context first", () => {
 
   expect(textOfLines(sut.lines())[0]).toBe("context-used:   27,871 of 1,000,000 tokens (3% of the window)");
 });
+
+test("reports each account after the context, the one this session uses first", () => {
+  const { sut, readings } = makeSUT();
+  readings.latestUsage = {
+    readAt: 0,
+    accounts: [
+      anAccount({ provider: "openai-codex", inUse: false, plan: "pro", windows: [] }),
+      anAccount({ provider: "anthropic", inUse: true, plan: "Max 20x", windows: [] }),
+    ],
+  };
+
+  expect(textOfLines(sut.lines()).slice(2, 6)).toEqual([
+    "claude:         Max 20x",
+    "                ▶ this session's account",
+    "",
+    "codex:          pro",
+  ]);
+});

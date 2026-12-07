@@ -1,6 +1,8 @@
 import type { Clock } from "../readings/clock.ts";
 import type { Readings } from "../readings/readings.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
+import { inReportOrder } from "./account-order.ts";
+import { accountRowsOf } from "./account-rows.ts";
 import { contextRowsOf } from "./context-rows.ts";
 import { linesOf } from "./report-layout.ts";
 import type { ReportStyle } from "./report-style.ts";
@@ -13,6 +15,10 @@ export class QuotaReport {
   ) {}
 
   lines(): StatusPiece[][] {
-    return linesOf([contextRowsOf(this.readings.context())]);
+    const usage = this.readings.usage();
+    const accounts = inReportOrder(usage?.accounts ?? []).map((account) =>
+      accountRowsOf(account, this.clock.now(), this.style),
+    );
+    return linesOf([contextRowsOf(this.readings.context()), ...accounts]);
   }
 }
