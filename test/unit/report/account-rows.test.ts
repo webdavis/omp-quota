@@ -13,3 +13,9 @@ test("heads an account with its provider's name, its plan and its email", () => 
     value: [{ text: "Max 20x, owner@example.com" }],
   });
 });
+
+test("leaves out a plan or an email that omp did not report", () => {
+  const rows = accountRowsOf(anAccount({ provider: "openai-codex", plan: "pro", windows: [] }), NOW, aStyle());
+
+  expect(textOfRow(rows, "codex")).toBe("pro");
+});
