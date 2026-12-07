@@ -25,3 +25,9 @@ test("indents a row with no key to the value column", () => {
 
   expect(textsOf(lines)).toEqual(["key:   1", "       2"]);
 });
+
+test("puts a blank line between groups", () => {
+  const lines = linesOf([[{ key: "a", value: [{ text: "1" }] }], [{ key: "b", value: [{ text: "2" }] }]]);
+
+  expect(textsOf(lines)).toEqual(["a:   1", "", "b:   2"]);
+});
