@@ -9,3 +9,7 @@ test("says days and hours", () => {
 test("says hours and minutes under a day", () => {
   expect(timeLeftOf(2 * AN_HOUR + 10 * A_MINUTE)).toBe("2h 10m");
 });
+
+test("says minutes under an hour", () => {
+  expect(timeLeftOf(45 * A_MINUTE)).toBe("45m");
+});
