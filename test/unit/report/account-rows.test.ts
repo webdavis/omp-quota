@@ -19,3 +19,11 @@ test("leaves out a plan or an email that omp did not report", () => {
 
   expect(textOfRow(rows, "codex")).toBe("pro");
 });
+
+test("marks the account this session uses, under its heading", () => {
+  const inUse = accountRowsOf(anAccount({ inUse: true, windows: [] }), NOW, aStyle());
+  const other = accountRowsOf(anAccount({ inUse: false, windows: [] }), NOW, aStyle());
+
+  expect(inUse[1]).toEqual({ key: "", value: [{ text: "▶ this session's account", tone: "accent" }] });
+  expect(other).toHaveLength(1);
+});
