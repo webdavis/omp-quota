@@ -19,6 +19,6 @@ function compactionRowsOf({ tokens, windowTokens, ceilingPercentOfWindow }: Cont
       key: "compacts-at",
       value: [{ text: `${countOf(ceilingTokens)} tokens (${ceilingPercentOfWindow}% of the window)` }],
     },
-    { key: "until-compaction", value: [{ text: `${countOf(ceilingTokens - tokens)} tokens` }] },
+    { key: "until-compaction", value: [{ text: `${countOf(Math.max(0, ceilingTokens - tokens))} tokens` }] },
   ];
 }

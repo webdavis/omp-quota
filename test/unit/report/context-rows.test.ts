@@ -35,3 +35,9 @@ test("says the compaction point is unreadable when omp could not give it", () =>
 
   expect(rows.slice(1)).toEqual([{ key: "compacts-at", value: [{ text: "unreadable" }] }]);
 });
+
+test("says no tokens are left once the context is past the compaction point", () => {
+  const rows = contextRowsOf(aContext({ tokens: 510_000, windowTokens: 1_000_000, ceilingPercentOfWindow: 50 }));
+
+  expect(textOfRow(rows, "until-compaction")).toBe("0 tokens");
+});
