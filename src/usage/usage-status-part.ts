@@ -29,7 +29,7 @@ export class UsageStatusPart implements StatusPart {
     const shown = theTwoNearestTheirLimit(
       account.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
     );
-    const plan: StatusPiece[] = account.plan ? [{ text: account.plan, tone: "dim" }] : [];
+    const plan: StatusPiece[] = account.plan && tier === "full" ? [{ text: account.plan, tone: "dim" }] : [];
     const figures = shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };

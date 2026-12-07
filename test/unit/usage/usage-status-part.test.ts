@@ -155,6 +155,13 @@ test("says nothing of the plan while no window shows", () => {
   expect(sut.render(aSnapshot({ usage }))).toEqual([]);
 });
 
+test("leaves the plan out on a pane too narrow for tier names", () => {
+  const sut = makeSUT();
+  const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
+
+  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage }))).toEqual([{ text: "7d 45%" }]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
