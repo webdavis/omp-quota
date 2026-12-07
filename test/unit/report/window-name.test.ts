@@ -5,3 +5,7 @@ import { aLongWindow, aShortWindow } from "../../helpers/a-snapshot.ts";
 test("calls a seven-day window this-week", () => {
   expect(windowNameOf(aLongWindow({ id: "7d" }))).toBe("this-week");
 });
+
+test("calls a five-hour window 5-hour-limit", () => {
+  expect(windowNameOf(aShortWindow({ id: "5h" }))).toBe("5-hour-limit");
+});
