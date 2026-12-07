@@ -8,7 +8,7 @@ export function aSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
 }
 
 export function aContext(overrides: Partial<ContextReading> = {}): ContextReading {
-  return { tokens: 170_000, percentOfWindow: 17, ceilingPercentOfWindow: 50, ...overrides };
+  return { tokens: 170_000, windowTokens: 1_000_000, percentOfWindow: 17, ceilingPercentOfWindow: 50, ...overrides };
 }
 
 export function aLongWindow(overrides: Partial<UsageWindow> = {}): UsageWindow {

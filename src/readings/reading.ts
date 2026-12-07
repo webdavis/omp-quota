@@ -1,5 +1,6 @@
 export interface ContextReading {
   tokens: number;
+  windowTokens: number;
   percentOfWindow: number;
   ceilingPercentOfWindow: number | "off" | "unreadable";
   longContextThreshold?: number;

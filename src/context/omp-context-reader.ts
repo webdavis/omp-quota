@@ -27,6 +27,7 @@ export class OmpContextReader implements ContextReader {
     const threshold = source.model.cost?.longContext?.inputThreshold;
     return {
       tokens: usage.tokens,
+      windowTokens: usage.contextWindow,
       percentOfWindow: usage.percent,
       ceilingPercentOfWindow: this.ceilingOf(source.model),
       ...(threshold === undefined ? {} : { longContextThreshold: threshold }),

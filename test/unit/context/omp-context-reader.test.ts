@@ -6,7 +6,12 @@ import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 test("reads the main agent's usage and ceiling", () => {
   const { sut } = makeSUT();
 
-  expect(sut.read(undefined)).toEqual({ tokens: 170_000, percentOfWindow: 17, ceilingPercentOfWindow: 50 });
+  expect(sut.read(undefined)).toEqual({
+    tokens: 170_000,
+    windowTokens: 1_000_000,
+    percentOfWindow: 17,
+    ceilingPercentOfWindow: 50,
+  });
 });
 
 test("reads a subagent from omp's agent registry", () => {
@@ -43,6 +48,12 @@ test("gives the model's long-context price threshold", () => {
   omp.mainSource = aSource(170_000, { ...A_MODEL, cost: { longContext: { inputThreshold: 272_000 } } });
 
   expect(sut.read(undefined)?.longContextThreshold).toBe(272_000);
+});
+
+test("reads the size of the model's window", () => {
+  const { sut } = makeSUT();
+
+  expect(sut.read(undefined)?.windowTokens).toBe(1_000_000);
 });
 
 function makeSUT() {
