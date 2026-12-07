@@ -41,3 +41,7 @@ test("says no tokens are left once the context is past the compaction point", ()
 
   expect(textOfRow(rows, "until-compaction")).toBe("0 tokens");
 });
+
+test("says the context has not been read yet", () => {
+  expect(contextRowsOf(undefined)).toEqual([{ key: "context-used", value: [{ text: "not read yet" }] }]);
+});
