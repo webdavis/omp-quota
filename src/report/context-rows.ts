@@ -12,7 +12,8 @@ export function contextRowsOf(context: ContextReading): ReportRow[] {
 
 function compactionRowsOf({ tokens, windowTokens, ceilingPercentOfWindow }: ContextReading): ReportRow[] {
   if (ceilingPercentOfWindow === "off") return [];
-  const ceilingTokens = (windowTokens * Number(ceilingPercentOfWindow)) / 100;
+  if (ceilingPercentOfWindow === "unreadable") return [{ key: "compacts-at", value: [{ text: "unreadable" }] }];
+  const ceilingTokens = (windowTokens * ceilingPercentOfWindow) / 100;
   return [
     {
       key: "compacts-at",

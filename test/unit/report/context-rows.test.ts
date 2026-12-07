@@ -29,3 +29,9 @@ test("leaves the compaction rows out when compaction is off", () => {
 
   expect(rows.map(({ key }) => key)).toEqual(["context-used"]);
 });
+
+test("says the compaction point is unreadable when omp could not give it", () => {
+  const rows = contextRowsOf(aContext({ ceilingPercentOfWindow: "unreadable" }));
+
+  expect(rows.slice(1)).toEqual([{ key: "compacts-at", value: [{ text: "unreadable" }] }]);
+});
