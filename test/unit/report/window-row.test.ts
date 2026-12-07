@@ -23,3 +23,9 @@ test("colors the bar and the percent as a warning from the warn point", () => {
 
   expect(row.value[0]).toEqual({ text: "████████░░  80% used", tone: "warning" });
 });
+
+test("colors the bar and the percent as an error from the alert point", () => {
+  const row = windowRowOf(aLongWindow({ usedFraction: 0.95 }), NOW, aStyle({ points: { warnAt: 80, alertAt: 95 } }));
+
+  expect(row.value[0]?.tone).toBe("error");
+});
