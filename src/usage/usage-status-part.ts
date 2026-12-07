@@ -23,10 +23,11 @@ export class UsageStatusPart implements StatusPart {
 
   render({ usage, now, columns }: Snapshot): StatusPiece[] {
     const tier = widthTierOf(columns);
-    if (!usage || tier === "no usage") return [];
+    const account = usage?.accounts.find(({ inUse }) => inUse);
+    if (!usage || !account || tier === "no usage") return [];
     const stale = isStale(now, usage.readAt);
     const shown = theTwoNearestTheirLimit(
-      usage.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
+      account.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
     );
     return shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);

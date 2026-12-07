@@ -72,8 +72,8 @@ export class ReadingsStore implements Readings, Recorder {
     if (this.lastUsageAttempt !== undefined && now - this.lastUsageAttempt < USAGE_INTERVAL) return false;
     this.lastUsageAttempt = now;
     try {
-      const windows = await this.usageReader.read();
-      if (windows) this.latestUsage = { readAt: now, windows };
+      const accounts = await this.usageReader.read();
+      if (accounts) this.latestUsage = { readAt: now, accounts };
     } catch (error) {
       this.latestReadError = { message: messageOf(error), at: now };
       this.warnings.warn(`omp-quota: couldn't read usage: ${messageOf(error)}`);

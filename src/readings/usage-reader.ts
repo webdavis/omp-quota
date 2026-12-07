@@ -1,5 +1,5 @@
-import type { UsageWindow } from "./reading.ts";
+import type { UsageAccount } from "./reading.ts";
 
 export interface UsageReader {
-  read(): Promise<UsageWindow[] | undefined>;
+  read(): Promise<UsageAccount[] | undefined>;
 }

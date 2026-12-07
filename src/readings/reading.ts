@@ -13,9 +13,15 @@ export interface UsageWindow {
   resetsAt?: number;
 }
 
+export interface UsageAccount {
+  provider: string;
+  inUse: boolean;
+  windows: UsageWindow[];
+}
+
 export interface UsageReading {
   readAt: number;
-  windows: UsageWindow[];
+  accounts: UsageAccount[];
 }
 
 export type Wait =

@@ -1,14 +1,14 @@
 import type { UsageReader } from "../../src/readings/usage-reader.ts";
-import type { UsageWindow } from "../../src/readings/reading.ts";
+import type { UsageAccount } from "../../src/readings/reading.ts";
 
 export class UsageReaderSpy implements UsageReader {
   messages: "read"[] = [];
-  windows: UsageWindow[] | undefined = [];
+  accounts: UsageAccount[] | undefined = [];
   failure: Error | undefined;
 
-  async read(): Promise<UsageWindow[] | undefined> {
+  async read(): Promise<UsageAccount[] | undefined> {
     this.messages.push("read");
     if (this.failure) throw this.failure;
-    return this.windows;
+    return this.accounts;
   }
 }

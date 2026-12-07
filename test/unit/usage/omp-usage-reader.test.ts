@@ -24,15 +24,21 @@ test("reads nothing without a model", async () => {
   expect([await sut.read(), omp.messages]).toEqual([undefined, []]);
 });
 
-test("turns the usage limits of the only report into plain windows", async () => {
+test("turns the usage limits of the only report into the windows of the account in use", async () => {
   const { sut, omp } = makeSUT();
   omp.reports = [
     { limits: [aLimit(), aLimit({ scope: { provider: "anthropic", tier: "fable" } }), aLimit({ window: undefined })] },
   ];
 
   expect(await sut.read()).toEqual([
-    { id: "7d", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
-    { id: "7d", tier: "fable", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
+    {
+      provider: "anthropic",
+      inUse: true,
+      windows: [
+        { id: "7d", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
+        { id: "7d", tier: "fable", durationMilliseconds: 604_800_000, usedFraction: 0.45, resetsAt: 1_000 },
+      ],
+    },
   ]);
 });
 
@@ -44,7 +50,7 @@ test("gives the report of the account in use", async () => {
     { credentialId: 2, active: true },
   ];
 
-  expect((await sut.read())?.[0]?.usedFraction).toBe(0.7);
+  expect((await sut.read())?.[0]?.windows[0]?.usedFraction).toBe(0.7);
 });
 
 test("gives the only account's report before any request marks it in use", async () => {
@@ -52,7 +58,7 @@ test("gives the only account's report before any request marks it in use", async
   omp.reports = [FIRST];
   omp.accounts = [{ credentialId: 1, active: false }];
 
-  expect((await sut.read())?.[0]?.usedFraction).toBe(0.4);
+  expect((await sut.read())?.[0]?.windows[0]?.usedFraction).toBe(0.4);
 });
 
 test("gives no report while several accounts are logged in and none is in use", async () => {

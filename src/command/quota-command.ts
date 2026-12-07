@@ -26,7 +26,7 @@ export class QuotaCommand {
   private usageLine(): string {
     const usage = this.readings.usage();
     if (!usage) return "usage: not read yet";
-    const windows = usage.windows.map(
+    const windows = (usage.accounts.find(({ inUse }) => inUse)?.windows ?? []).map(
       (window) => `${window.tier ?? window.id} ${Math.round(window.usedFraction * 100)}%`,
     );
     return `usage: ${windows.join(", ") || "no windows"}, read ${this.ageOf(usage.readAt)}`;
