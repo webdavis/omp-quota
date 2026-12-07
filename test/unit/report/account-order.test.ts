@@ -7,3 +7,9 @@ test("puts the account this session uses first", () => {
 
   expect(inReportOrder(accounts).map(({ provider }) => provider)).toEqual(["zai", "openai-codex"]);
 });
+
+test("orders the other accounts by the name their provider is shown with", () => {
+  const accounts = [anAccount({ provider: "zai", inUse: false }), anAccount({ provider: "anthropic", inUse: false })];
+
+  expect(inReportOrder(accounts).map(({ provider }) => provider)).toEqual(["anthropic", "zai"]);
+});
