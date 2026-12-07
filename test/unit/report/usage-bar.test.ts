@@ -4,3 +4,7 @@ import { usageBarOf } from "../../../src/report/usage-bar.ts";
 test("fills one cell of ten for each full tenth used", () => {
   expect(usageBarOf(0.39)).toBe("███░░░░░░░");
 });
+
+test("stays full when more than the limit is used", () => {
+  expect(usageBarOf(1.2)).toBe("██████████");
+});
