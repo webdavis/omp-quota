@@ -17,3 +17,9 @@ test("says when the window resets, after the percent", () => {
 
   expect(row.value[1]).toEqual({ text: "   resets Sat 4:00 AM (in 3d 4h)" });
 });
+
+test("colors the bar and the percent as a warning from the warn point", () => {
+  const row = windowRowOf(aLongWindow({ usedFraction: 0.8 }), NOW, aStyle({ points: { warnAt: 80, alertAt: 95 } }));
+
+  expect(row.value[0]).toEqual({ text: "████████░░  80% used", tone: "warning" });
+});
