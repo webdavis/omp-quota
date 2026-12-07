@@ -98,6 +98,13 @@ test("gives a Claude account's plan and email", async () => {
   expect((await sut.read())?.[0]).toMatchObject({ plan: "Max 20x", email: "owner@example.com" });
 });
 
+test("gives a Codex account's plan", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [aReport({ provider: "openai-codex", metadata: { planType: "pro" } })];
+
+  expect((await sut.read())?.[0]?.plan).toBe("pro");
+});
+
 function makeSUT() {
   const omp = new OmpUsageSpy();
   const sut = new OmpUsageReader(() => omp);
