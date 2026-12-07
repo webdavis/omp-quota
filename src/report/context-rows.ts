@@ -11,5 +11,6 @@ export function contextRowsOf(context: ContextReading): ReportRow[] {
       key: "compacts-at",
       value: [{ text: `${countOf(ceilingTokens)} tokens (${context.ceilingPercentOfWindow}% of the window)` }],
     },
+    { key: "until-compaction", value: [{ text: `${countOf(ceilingTokens - context.tokens)} tokens` }] },
   ];
 }

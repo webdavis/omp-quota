@@ -17,3 +17,9 @@ test("says where compaction starts, in tokens and as a share of the window", () 
 
   expect(textOfRow(rows, "compacts-at")).toBe("500,000 tokens (50% of the window)");
 });
+
+test("says how many tokens are left until compaction", () => {
+  const rows = contextRowsOf(aContext({ tokens: 27_871, windowTokens: 1_000_000, ceilingPercentOfWindow: 50 }));
+
+  expect(textOfRow(rows, "until-compaction")).toBe("472,129 tokens");
+});
