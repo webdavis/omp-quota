@@ -1,4 +1,5 @@
 import type { Clock } from "../readings/clock.ts";
+import type { ReadError } from "../readings/reading.ts";
 import type { Readings } from "../readings/readings.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { inReportOrder } from "./account-order.ts";
@@ -19,20 +20,26 @@ export class QuotaReport {
   ) {}
 
   lines(): StatusPiece[][] {
+    const now = this.clock.now();
     const usage = this.readings.usage();
-    const accounts = inReportOrder(usage?.accounts ?? []).map((account) =>
-      accountRowsOf(account, this.clock.now(), this.style),
-    );
-    const usageError = this.readings.usageError();
-    const errors = usageError
-      ? [
-          {
-            key: "last-usage-error",
-            value: [{ text: `${usageError.message}, ${ageOf(usageError.at, this.clock.now())}` }],
-          },
-        ]
-      : [];
-    const rows = linesOf([contextRowsOf(this.readings.context()), ...(usage ? accounts : [NO_USAGE_YET]), errors]);
-    return usage ? [...rows, [], [{ text: `read ${ageOf(usage.readAt, this.clock.now())}`, tone: "dim" }]] : rows;
+    const rows = linesOf([contextRowsOf(this.readings.context()), ...this.usageGroups(now), this.errors(now)]);
+    return usage ? [...rows, [], [{ text: `read ${ageOf(usage.readAt, now)}`, tone: "dim" }]] : rows;
   }
+
+  private usageGroups(now: number): ReportRow[][] {
+    const usage = this.readings.usage();
+    if (!usage) return [NO_USAGE_YET];
+    return inReportOrder(usage.accounts).map((account) => accountRowsOf(account, now, this.style));
+  }
+
+  private errors(now: number): ReportRow[] {
+    return [
+      ...errorRowsOf("last-usage-error", this.readings.usageError(), now),
+      ...errorRowsOf("last-context-error", this.readings.contextError(), now),
+    ];
+  }
+}
+
+function errorRowsOf(key: string, error: ReadError | undefined, now: number): ReportRow[] {
+  return error ? [{ key, value: [{ text: `${error.message}, ${ageOf(error.at, now)}` }] }] : [];
 }

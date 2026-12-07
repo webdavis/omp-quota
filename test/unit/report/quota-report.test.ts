@@ -63,3 +63,11 @@ test("says the last usage error and its age, at the bottom", () => {
 
   expect(textOfLines(sut.lines()).at(-1)).toBe("last-usage-error:   offline, 5m ago");
 });
+
+test("says the last context error and its age, at the bottom", () => {
+  const { sut, readings, clock } = makeSUT();
+  readings.lastContextError = { message: "no session", at: 0 };
+  clock.time = 2 * A_MINUTE;
+
+  expect(textOfLines(sut.lines()).at(-1)).toBe("last-context-error:   no session, 2m ago");
+});
