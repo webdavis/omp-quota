@@ -29,7 +29,8 @@ export class UsageStatusPart implements StatusPart {
     const shown = theTwoNearestTheirLimit(
       account.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
     );
-    return shown.flatMap((window, index) => {
+    const plan: StatusPiece[] = account.plan ? [{ text: account.plan, tone: "dim" }] : [];
+    const figures = shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
@@ -37,8 +38,9 @@ export class UsageStatusPart implements StatusPart {
         tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined
           ? undefined
           : countdownTo(window.resetsAt, now);
-      return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" }] : [piece];
+      return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" as const }] : [piece];
     });
+    return [...plan, ...figures];
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { UsageStatusPart } from "../../../src/usage/usage-status-part.ts";
-import { aLongWindow, aShortWindow, aSnapshot, aUsage } from "../../helpers/a-snapshot.ts";
+import { aLongWindow, anAccount, aShortWindow, aSnapshot, aUsage } from "../../helpers/a-snapshot.ts";
 import {
   TOO_NARROW_FOR_COUNTDOWNS,
   TOO_NARROW_FOR_TIER_NAMES,
@@ -136,6 +136,13 @@ test("takes the tone of each window's share", () => {
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.8 })]) }))).toEqual([
     { text: "7d 80%", tone: "warning" },
   ]);
+});
+
+test("names the plan of the account in use before its figures", () => {
+  const sut = makeSUT();
+  const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
+
+  expect(sut.render(aSnapshot({ usage }))).toEqual([{ text: "Max 20x", tone: "dim" }, { text: "7d 45%" }]);
 });
 
 function makeSUT() {
