@@ -13,3 +13,7 @@ test("says hours and minutes under a day", () => {
 test("says minutes under an hour", () => {
   expect(timeLeftOf(45 * A_MINUTE)).toBe("45m");
 });
+
+test("leaves out a smaller unit that is zero", () => {
+  expect([timeLeftOf(3 * A_DAY), timeLeftOf(2 * AN_HOUR)]).toEqual(["3d", "2h"]);
+});
