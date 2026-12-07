@@ -9,7 +9,8 @@ import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts"
 import { OmpSettings } from "./settings/omp-settings.ts";
 import { OmpStatusSurface } from "./status/omp-status-surface.ts";
 import { ProcessPane } from "./status/process-pane.ts";
-import { QuotaCommand } from "./command/quota-command.ts";
+import { OmpReportSurface } from "./report/omp-report-surface.ts";
+import { QuotaReport } from "./report/quota-report.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
@@ -53,10 +54,10 @@ export function quotaWith(
   const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
   lifecycle.attach(omp);
 
-  const command = new QuotaCommand(store, clock);
+  const report = new QuotaReport(store, clock, { points, timeZone: undefined });
   omp.registerCommand("quota", {
     description: "Show what omp-quota last read: context, usage and the last read errors",
-    handler: async (_args, ctx) => ctx.ui.notify(command.text(), "info"),
+    handler: async (_args, ctx) => new OmpReportSurface(() => ctx.ui).print(report.lines()),
   });
 }
 

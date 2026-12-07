@@ -90,13 +90,13 @@ test("follows the agent on screen, and shows a dash for one it cannot read", asy
   expect(omp.statuses).toEqual(["ctx 34%", "ctx –"]);
 });
 
-test("shows what was last read with /quota", async () => {
+test("prints the report of what was last read with /quota", async () => {
   const { omp } = makeSUT();
   await omp.emit("turn_end");
 
   await omp.runCommand("quota");
 
-  expect(omp.notifications[0]).toStartWith("context: 170000 tokens");
+  expect(omp.notifications[0]).toStartWith("context-used:       170,000 of 1,000,000 tokens (17% of the window)");
 });
 
 test("listens for every event the design names", () => {
