@@ -1,0 +1,25 @@
+import { expect, test } from "bun:test";
+import { QuotaReport } from "../../../src/report/quota-report.ts";
+import { aContext, aLongWindow, anAccount } from "../../helpers/a-snapshot.ts";
+import { ClockStub } from "../../helpers/clock-stub.ts";
+import { ReadingsStub } from "../../helpers/readings-stub.ts";
+import { aStyle, textOfLines } from "../../helpers/report-rows.ts";
+import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
+import { A_MINUTE } from "../../helpers/usage-times.ts";
+
+function makeSUT() {
+  const readings = new ReadingsStub();
+  const clock = new ClockStub();
+  const sut = new QuotaReport(readings, clock, aStyle());
+  trackForMemoryLeaks(sut, "QuotaReport");
+  trackForMemoryLeaks(readings, "ReadingsStub");
+  trackForMemoryLeaks(clock, "ClockStub");
+  return { sut, readings, clock };
+}
+
+test("reports the context first", () => {
+  const { sut, readings } = makeSUT();
+  readings.latestContext = aContext({ tokens: 27_871, percentOfWindow: 2.8, ceilingPercentOfWindow: "off" });
+
+  expect(textOfLines(sut.lines())[0]).toBe("context-used:   27,871 of 1,000,000 tokens (3% of the window)");
+});
