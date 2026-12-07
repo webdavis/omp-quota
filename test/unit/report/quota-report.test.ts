@@ -55,3 +55,11 @@ test("says the age of the usage reading once, as a dim line at the bottom", () =
 
   expect(sut.lines().slice(-2)).toEqual([[], [{ text: "read 2m ago", tone: "dim" }]]);
 });
+
+test("says the last usage error and its age, at the bottom", () => {
+  const { sut, readings, clock } = makeSUT();
+  readings.lastReadError = { message: "offline", at: 0 };
+  clock.time = 5 * A_MINUTE;
+
+  expect(textOfLines(sut.lines()).at(-1)).toBe("last-usage-error:   offline, 5m ago");
+});

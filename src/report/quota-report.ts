@@ -23,7 +23,16 @@ export class QuotaReport {
     const accounts = inReportOrder(usage?.accounts ?? []).map((account) =>
       accountRowsOf(account, this.clock.now(), this.style),
     );
-    const rows = linesOf([contextRowsOf(this.readings.context()), ...(usage ? accounts : [NO_USAGE_YET])]);
+    const usageError = this.readings.usageError();
+    const errors = usageError
+      ? [
+          {
+            key: "last-usage-error",
+            value: [{ text: `${usageError.message}, ${ageOf(usageError.at, this.clock.now())}` }],
+          },
+        ]
+      : [];
+    const rows = linesOf([contextRowsOf(this.readings.context()), ...(usage ? accounts : [NO_USAGE_YET]), errors]);
     return usage ? [...rows, [], [{ text: `read ${ageOf(usage.readAt, this.clock.now())}`, tone: "dim" }]] : rows;
   }
 }
