@@ -13,3 +13,7 @@ test("calls a five-hour window 5-hour-limit", () => {
 test("calls a tier's window by the tier's name", () => {
   expect(windowNameOf(aLongWindow({ id: "7d", tier: "fable" }))).toBe("fable");
 });
+
+test("keeps the id of a window it has no plainer name for", () => {
+  expect(windowNameOf(aLongWindow({ id: "monthly" }))).toBe("monthly");
+});
