@@ -3,7 +3,8 @@ import type { Snapshot } from "../status/status-part.ts";
 import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
-import { type WidthTier, widthTierOf } from "../status/width-tier.ts";
+import { hasRoomForNames, type WidthTier, widthTierOf } from "../status/width-tier.ts";
+import { accountLabelOf } from "./account-label.ts";
 import { countdownTo } from "./countdown.ts";
 import { isStale } from "./staleness.ts";
 
@@ -29,7 +30,6 @@ export class UsageStatusPart implements StatusPart {
     const shown = theTwoNearestTheirLimit(
       account.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
     );
-    const plan: StatusPiece[] = account.plan && tier === "full" ? [{ text: account.plan, tone: "dim" }] : [];
     const figures = shown.flatMap((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };
@@ -40,7 +40,7 @@ export class UsageStatusPart implements StatusPart {
           : countdownTo(window.resetsAt, now);
       return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" as const }] : [piece];
     });
-    return figures.length > 0 ? [...plan, ...figures] : [];
+    return figures.length > 0 ? [...accountLabelOf(account, tier), ...figures] : [];
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {
@@ -52,7 +52,7 @@ export class UsageStatusPart implements StatusPart {
 function labelOf(window: UsageWindow, tier: WidthTier): string {
   if (!window.tier) return window.id;
   const initial = window.tier[0].toUpperCase();
-  return tier === "full" ? initial + window.tier.slice(1) : initial;
+  return hasRoomForNames(tier) ? initial + window.tier.slice(1) : initial;
 }
 
 function theTwoNearestTheirLimit(windows: UsageWindow[]): UsageWindow[] {

@@ -6,3 +6,7 @@ export function widthTierOf(columns: number): WidthTier {
   if (columns >= 120) return "no countdown";
   return "no usage";
 }
+
+export function hasRoomForNames(tier: WidthTier): boolean {
+  return tier === "full";
+}
