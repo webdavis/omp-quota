@@ -14,3 +14,14 @@ test("starts every value in one column, three spaces after the longest key", () 
 
   expect(textsOf(lines)).toEqual(["a:          1", "long-key:   2"]);
 });
+
+test("indents a row with no key to the value column", () => {
+  const lines = linesOf([
+    [
+      { key: "key", value: [{ text: "1" }] },
+      { key: "", value: [{ text: "2" }] },
+    ],
+  ]);
+
+  expect(textsOf(lines)).toEqual(["key:   1", "       2"]);
+});
