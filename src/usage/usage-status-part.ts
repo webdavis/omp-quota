@@ -40,7 +40,7 @@ export class UsageStatusPart implements StatusPart {
           : countdownTo(window.resetsAt, now);
       return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" as const }] : [piece];
     });
-    return [...plan, ...figures];
+    return figures.length > 0 ? [...plan, ...figures] : [];
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {

@@ -145,6 +145,16 @@ test("names the plan of the account in use before its figures", () => {
   expect(sut.render(aSnapshot({ usage }))).toEqual([{ text: "Max 20x", tone: "dim" }, { text: "7d 45%" }]);
 });
 
+test("says nothing of the plan while no window shows", () => {
+  const sut = makeSUT();
+  const usage = {
+    readAt: 0,
+    accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow({ usedFraction: 0.1 })] })],
+  };
+
+  expect(sut.render(aSnapshot({ usage }))).toEqual([]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
