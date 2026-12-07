@@ -8,3 +8,7 @@ test("calls Anthropic's accounts claude", () => {
 test("calls OpenAI Codex accounts codex", () => {
   expect(providerNameOf("openai-codex")).toBe("codex");
 });
+
+test("keeps the id of a provider it has no shorter name for", () => {
+  expect(providerNameOf("zai")).toBe("zai");
+});
