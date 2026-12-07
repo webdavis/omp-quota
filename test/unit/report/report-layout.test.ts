@@ -31,3 +31,9 @@ test("puts a blank line between groups", () => {
 
   expect(textsOf(lines)).toEqual(["a:   1", "", "b:   2"]);
 });
+
+test("leaves out a group with no rows, and its blank line", () => {
+  const lines = linesOf([[{ key: "a", value: [{ text: "1" }] }], [], [{ key: "b", value: [{ text: "2" }] }]]);
+
+  expect(textsOf(lines)).toEqual(["a:   1", "", "b:   2"]);
+});
