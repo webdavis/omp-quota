@@ -9,3 +9,7 @@ test("calls a seven-day window this-week", () => {
 test("calls a five-hour window 5-hour-limit", () => {
   expect(windowNameOf(aShortWindow({ id: "5h" }))).toBe("5-hour-limit");
 });
+
+test("calls a tier's window by the tier's name", () => {
+  expect(windowNameOf(aLongWindow({ id: "7d", tier: "fable" }))).toBe("fable");
+});
