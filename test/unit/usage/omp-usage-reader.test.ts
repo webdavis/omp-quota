@@ -58,7 +58,7 @@ test("gives the report of the account in use", async () => {
     { credentialId: 2, active: true },
   ];
 
-  expect((await sut.read())?.[0]?.windows[0]?.usedFraction).toBe(0.7);
+  expect((await sut.read())?.find(({ inUse }) => inUse)?.windows[0]?.usedFraction).toBe(0.7);
 });
 
 test("gives the only account's report before any request marks it in use", async () => {
@@ -69,7 +69,7 @@ test("gives the only account's report before any request marks it in use", async
   expect((await sut.read())?.[0]?.windows[0]?.usedFraction).toBe(0.4);
 });
 
-test("gives no report while several accounts are logged in and none is in use", async () => {
+test("marks no account as in use while several are logged in and none is in use", async () => {
   const { sut, omp } = makeSUT();
   omp.reports = [FIRST, SECOND];
   omp.accounts = [
@@ -77,7 +77,18 @@ test("gives no report while several accounts are logged in and none is in use", 
     { credentialId: 2, active: false },
   ];
 
-  expect(await sut.read()).toBeUndefined();
+  expect((await sut.read())?.map(({ inUse }) => inUse)).toEqual([false, false]);
+});
+
+test("gives every logged-in account, and marks only this session's as in use", async () => {
+  const { sut, omp } = makeSUT();
+  omp.reports = [FIRST, aReport({ provider: "openai-codex", metadata: { credentialId: 2 } })];
+  omp.accounts = [{ credentialId: 1, active: true }];
+
+  expect((await sut.read())?.map(({ provider, inUse }) => ({ provider, inUse }))).toEqual([
+    { provider: "anthropic", inUse: true },
+    { provider: "openai-codex", inUse: false },
+  ]);
 });
 
 function makeSUT() {

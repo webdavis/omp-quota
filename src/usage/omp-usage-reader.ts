@@ -31,11 +31,11 @@ export class OmpUsageReader implements UsageReader {
     const reports = await modelRegistry.authStorage.usage.reports({
       baseUrlResolver: (provider) => modelRegistry.getProviderBaseUrl?.(provider),
     });
-    const report = (reports ?? []).find(
-      (candidate) =>
-        candidate.provider === model.provider && candidate.metadata?.credentialId === account?.credentialId,
-    );
-    return report && [{ provider: model.provider, inUse: true, windows: report.limits.flatMap(windowOf) }];
+    return reports?.map((report) => ({
+      provider: report.provider,
+      inUse: report.provider === model.provider && report.metadata?.credentialId === account?.credentialId,
+      windows: report.limits.flatMap(windowOf),
+    }));
   }
 }
 
