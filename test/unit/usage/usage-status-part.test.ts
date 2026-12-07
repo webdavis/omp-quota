@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { UsageStatusPart } from "../../../src/usage/usage-status-part.ts";
 import { aLongWindow, anAccount, aShortWindow, aSnapshot, aUsage } from "../../helpers/a-snapshot.ts";
 import {
+  ROOM_FOR_THE_EMAIL,
   TOO_NARROW_FOR_COUNTDOWNS,
   TOO_NARROW_FOR_TIER_NAMES,
   TOO_NARROW_FOR_USAGE,
@@ -160,6 +161,16 @@ test("leaves the plan out on a pane too narrow for tier names", () => {
   const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
 
   expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage }))).toEqual([{ text: "7d 45%" }]);
+});
+
+test("adds the user part of the account's email on a pane with room for it", () => {
+  const sut = makeSUT();
+  const account = anAccount({ plan: "Max 20x", email: "owner@example.com", windows: [aLongWindow({ tier: "fable" })] });
+
+  expect(sut.render(aSnapshot({ columns: ROOM_FOR_THE_EMAIL, usage: { readAt: 0, accounts: [account] } }))).toEqual([
+    { text: "Max 20x owner", tone: "dim" },
+    { text: "Fable 45%" },
+  ]);
 });
 
 function makeSUT() {

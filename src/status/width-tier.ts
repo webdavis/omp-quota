@@ -1,6 +1,7 @@
-export type WidthTier = "full" | "short names" | "no countdown" | "no usage";
+export type WidthTier = "with email" | "full" | "short names" | "no countdown" | "no usage";
 
 export function widthTierOf(columns: number): WidthTier {
+  if (columns >= 200) return "with email";
   if (columns >= 160) return "full";
   if (columns >= 140) return "short names";
   if (columns >= 120) return "no countdown";
@@ -8,5 +9,5 @@ export function widthTierOf(columns: number): WidthTier {
 }
 
 export function hasRoomForNames(tier: WidthTier): boolean {
-  return tier === "full";
+  return tier === "full" || tier === "with email";
 }
