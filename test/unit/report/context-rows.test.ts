@@ -23,3 +23,9 @@ test("says how many tokens are left until compaction", () => {
 
   expect(textOfRow(rows, "until-compaction")).toBe("472,129 tokens");
 });
+
+test("leaves the compaction rows out when compaction is off", () => {
+  const rows = contextRowsOf(aContext({ ceilingPercentOfWindow: "off" }));
+
+  expect(rows.map(({ key }) => key)).toEqual(["context-used"]);
+});
