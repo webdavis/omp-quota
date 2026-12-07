@@ -5,5 +5,6 @@ const A_DAY = 24 * AN_HOUR;
 export function timeLeftOf(milliseconds: number): string {
   const days = Math.floor(milliseconds / A_DAY);
   const hours = Math.floor((milliseconds % A_DAY) / AN_HOUR);
-  return `${days}d ${hours}h`;
+  const minutes = Math.floor((milliseconds % AN_HOUR) / A_MINUTE);
+  return days > 0 ? `${days}d ${hours}h` : `${hours}h ${minutes}m`;
 }
