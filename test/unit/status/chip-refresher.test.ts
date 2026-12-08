@@ -98,6 +98,17 @@ test("shows the shortest chip when the status line has room for none", () => {
   expect(surface.messages.at(-1)).toEqual({ show: [{ text: "no usage" }] });
 });
 
+test("offers nothing once the status clears", () => {
+  const part = new StatusPartSpy([{ text: "ctx 34%" }]);
+  const { sut, room } = makeSUT([part]);
+  sut.refresh();
+  part.pieces = [];
+
+  sut.refresh();
+
+  expect(room.offeredChips()).toBeUndefined();
+});
+
 test("shows the parts' pieces with a dot between parts, in order", () => {
   const { sut, surface } = makeSUT([new StatusPartSpy([{ text: "ctx 34%" }]), new StatusPartSpy([{ text: "7d 45%" }])]);
 

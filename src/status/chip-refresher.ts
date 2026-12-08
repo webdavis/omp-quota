@@ -33,7 +33,10 @@ export class ChipRefresher {
     };
     const chips = TIERS_RICHEST_FIRST.map((tier) => this.chipOf({ ...readings, tier }));
     const chip = chips[TIERS_RICHEST_FIRST.indexOf(this.tierWithRoom ?? widthTierOf(this.pane.columns()))] ?? [];
-    if (chip.length === 0) return this.surface.clear();
+    if (chip.length === 0) {
+      this.offered = undefined;
+      return this.surface.clear();
+    }
     this.offered = { shown: textOf(chip), chips: chips.map(textOf) };
     this.surface.show(chip);
   }
