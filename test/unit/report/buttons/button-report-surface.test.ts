@@ -39,6 +39,16 @@ test("prints the report as a notice when there is no reply to attach it to", () 
   expect(plain.messages).toEqual([{ print: A_REPORT }]);
 });
 
+test("copies what a copy button in the last report holds, and opens what an open button holds", () => {
+  const { sut, actions } = makeSUT();
+  sut.print(A_REPORT);
+
+  sut.activate("omp-quota:copy/1");
+  sut.activate("omp-quota:open/0");
+
+  expect(actions.messages).toEqual([{ copy: "owner@example.com" }, { open: "https://example.com/usage" }]);
+});
+
 function makeSUT() {
   const plain = new ReportSurfaceSpy();
   const replies = new RepliesSpy();
