@@ -25,3 +25,9 @@ test("makes each button a link that names it by its place, and lists the buttons
     buttons: [{ opens: "https://example.com/usage" }, { copies: "owner@example.com" }],
   });
 });
+
+test("shows Markdown marks in the report's text as typed", () => {
+  const { markdown } = replyMarkdownOf([[{ text: "first_last*[x]`<y>\\" }]], AS_TYPED);
+
+  expect(markdown).toBe("first\\_last\\*\\[x\\]\\`\\<y>\\\\");
+});
