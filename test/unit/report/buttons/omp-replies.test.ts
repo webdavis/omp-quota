@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test";
+import { OmpReplies, type ReplyBlock } from "../../../../src/report/buttons/omp-replies.ts";
+import { trackForMemoryLeaks } from "../../../helpers/track-for-memory-leaks.ts";
+
+test("draws what was attached under the latest reply, and redraws that reply", () => {
+  const { sut, redrawn } = makeSUT();
+  sut.drawn(aBlock());
+
+  const attached = sut.attach("[claude:](omp-quota:open/0)");
+
+  expect(attached).toBe(true);
+  expect(redrawn).toEqual([7]);
+  expect(sut.drawn(aBlock())).toBe("Done.\n\n---\n\n[claude:](omp-quota:open/0)");
+});
+
+function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
+  return {
+    message: { timestamp: 7, content: [{ type: "text" }] },
+    contentIndex: 0,
+    text: "Done.",
+    streaming: false,
+    ...overrides,
+  };
+}
+
+function makeSUT() {
+  const redrawn: number[] = [];
+  const sut = new OmpReplies(() => ({ rerenderMessage: (reply) => void redrawn.push(reply) }));
+  trackForMemoryLeaks(sut, "OmpReplies");
+  return { sut, redrawn };
+}
