@@ -17,7 +17,18 @@ test("heads an account with its provider's name, its plan and its email", () => 
   expect(accountRowsOf(account, NOW, aStyle())[0]).toEqual({
     key: "claude",
     value: [{ text: "Max 20x, owner@example.com" }],
+    opens: "https://claude.ai/settings/usage",
   });
+});
+
+test("opens the provider's usage page from the account's row", () => {
+  const claude = accountRowsOf(anAccount({ provider: "anthropic", windows: [] }), NOW, aStyle());
+  const codex = accountRowsOf(anAccount({ provider: "openai-codex", windows: [] }), NOW, aStyle());
+
+  expect([claude[0]?.opens, codex[0]?.opens]).toEqual([
+    "https://claude.ai/settings/usage",
+    "https://chatgpt.com/settings/usage?tab=overview",
+  ]);
 });
 
 test("leaves out a plan or an email that omp did not report", () => {
