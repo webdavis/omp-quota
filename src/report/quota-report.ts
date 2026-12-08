@@ -1,12 +1,12 @@
 import type { Clock } from "../readings/clock.ts";
 import type { ReadError } from "../readings/reading.ts";
 import type { Readings } from "../readings/readings.ts";
-import type { StatusPiece } from "../status/status-piece.ts";
 import { inReportOrder } from "./account-order.ts";
 import { accountRowsOf } from "./account-rows.ts";
 import { ageOf } from "./age.ts";
 import { contextRowsOf } from "./context-rows.ts";
 import { linesOf } from "./report-layout.ts";
+import type { ReportPiece } from "./report-piece.ts";
 import type { ReportRow } from "./report-row.ts";
 import type { ReportStyle } from "./report-style.ts";
 
@@ -19,7 +19,7 @@ export class QuotaReport {
     private readonly style: ReportStyle,
   ) {}
 
-  lines(): StatusPiece[][] {
+  lines(): ReportPiece[][] {
     const now = this.clock.now();
     const usage = this.readings.usage();
     const rows = linesOf([contextRowsOf(this.readings.context()), ...this.usageGroups(now), this.errors(now)]);

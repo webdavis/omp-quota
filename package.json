@@ -51,6 +51,7 @@
     }
   },
   "scripts": {
+    "setup": "bun install && brew install actionlint zizmor shellcheck shfmt && (gh auth status >/dev/null 2>&1 || gh auth login)",
     "test": "bun test test/unit test/integration --timeout=50",
     "typechecker": "tsc --noEmit",
     "format": "prettier --write .",

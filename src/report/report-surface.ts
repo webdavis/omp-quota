@@ -1,5 +1,5 @@
-import type { StatusPiece } from "../status/status-piece.ts";
+import type { ReportPiece } from "./report-piece.ts";
 
 export interface ReportSurface {
-  print(lines: StatusPiece[][]): void;
+  print(lines: ReportPiece[][]): void;
 }

@@ -97,7 +97,7 @@ If the status shows in the row under the input box instead, the pane's width dec
 
 ### The report
 
-Run `/quota` to see what the extension last read:
+Run `/quota` to see what the extension last read. The report shows under the agent's latest reply:
 
 ![The /quota report: the context, then each account with its plan and usage bars](docs/quota-report.png)
 
@@ -108,6 +108,8 @@ Run `/quota` to see what the extension last read:
 - A reset shows in your computer's time zone.
 - The dim last line says how long ago the usage was read. If a read fails, a `last-usage-error` or `last-context-error`
   row says what went wrong and when.
+- Press `Alt+O`, then the letter shown on a button: an account's email copies it, and an account's name, such as
+  `claude:`, opens that provider's usage page. Before the first reply, the report prints without buttons.
 
 ### Show it in the status line
 
@@ -152,23 +154,14 @@ extension tells you so when the session starts.
 
 ### Setup
 
-Install the dependencies:
+Run this once after cloning:
 
 ```bash
-bun install
+bun run setup
 ```
 
-Install the linters for the GitHub Actions workflows and the shell scripts:
-
-```bash
-brew install actionlint zizmor shellcheck shfmt
-```
-
-Log in to GitHub, so zizmor can call the GitHub API as CI does:
-
-```bash
-gh auth login
-```
+It installs the dependencies, installs the linters for the GitHub Actions workflows and the shell scripts with
+Homebrew, and logs you in to GitHub if you are not already, so zizmor can call the GitHub API as CI does.
 
 ### Commands
 

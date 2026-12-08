@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { OmpContextReader } from "../../../src/context/omp-context-reader.ts";
+import { ClockStub } from "../../helpers/clock-stub.ts";
 import { A_MODEL, aSource, OmpContextStub } from "../../helpers/omp-context-stub.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 
@@ -60,6 +61,64 @@ test("takes a threshold that does not say it is inclusive as exclusive", () => {
   expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 272_000, inclusive: false });
 });
 
+test("takes the long-context threshold of a dated price card once it has started", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 2_000;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: {
+      longContext: { inputThreshold: 200_000 },
+      timeBased: { effectiveRates: [{ effectiveFrom: 1_000, longContext: { inputThreshold: 400_000 } }] },
+    },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 400_000, inclusive: false });
+});
+
+test("keeps the model's own long-context threshold until its first dated price card starts", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 500;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: {
+      longContext: { inputThreshold: 200_000 },
+      timeBased: { effectiveRates: [{ effectiveFrom: 1_000, longContext: { inputThreshold: 400_000 } }] },
+    },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 200_000, inclusive: false });
+});
+
+test("takes the newest dated price card that has started, in whatever order omp lists them", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 5_000;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: {
+      timeBased: {
+        effectiveRates: [
+          { effectiveFrom: 1_000, longContext: { inputThreshold: 200_000 } },
+          { effectiveFrom: 9_000, longContext: { inputThreshold: 800_000 } },
+          { effectiveFrom: 3_000, longContext: { inputThreshold: 400_000 } },
+        ],
+      },
+    },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 400_000, inclusive: false });
+});
+
+test("gives no long-context threshold once a dated price card without one starts", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 2_000;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: { longContext: { inputThreshold: 200_000 }, timeBased: { effectiveRates: [{ effectiveFrom: 1_000 }] } },
+  });
+
+  expect(sut.read(undefined)?.longContext).toBeUndefined();
+});
+
 test("reads the size of the model's window", () => {
   const { sut } = makeSUT();
 
@@ -68,8 +127,10 @@ test("reads the size of the model's window", () => {
 
 function makeSUT() {
   const omp = new OmpContextStub();
-  const sut = new OmpContextReader(omp);
+  const clock = new ClockStub();
+  const sut = new OmpContextReader(omp, clock);
   trackForMemoryLeaks(sut, "OmpContextReader");
   trackForMemoryLeaks(omp, "OmpContextStub");
-  return { sut, omp };
+  trackForMemoryLeaks(clock, "ClockStub");
+  return { sut, omp, clock };
 }
