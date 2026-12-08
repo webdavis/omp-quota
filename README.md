@@ -30,19 +30,20 @@ omp plugin install npm:@webdavis/omp-quota
 
 The status shows in omp's status line. There is nothing to set up.
 
-| What you see   | What it means                                                                           |
-| -------------- | --------------------------------------------------------------------------------------- |
-| `? 3m`         | The agent has waited 3 minutes for you to approve a tool call or review a plan          |
-| `↻ 2/5`        | The agent is retrying after a provider error: attempt 2 of 5                            |
-| `ctx 34%`      | The conversation is 34% of the way to when omp compacts it                              |
-| `ctx 58% $`    | The model now charges more for each token, so your next message costs more              |
-| `ctx n/a`      | The agent on screen has no context to read                                              |
-| `Max 20x`      | Your plan                                                                               |
-| `Max 20x you`  | Your plan, then the part of your account's email before the `@`                         |
-| `7d ██░░░ 45%` | You have used 45% of your 7-day usage. A limit for one model shows its name, as `Fable` |
-| `↑20%`         | You are using it 20 points faster than an even pace, so you may run out early           |
-| `↓12%`         | You are using it 12 points slower than an even pace, so you have room to spare          |
-| `↺ 3d`         | The usage resets in 3 days                                                              |
+| What you see              | What it means                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| `? 3m`                    | The agent has waited 3 minutes for you to approve a tool call or review a plan          |
+| `↻ 2/5`                   | The agent is retrying after a provider error: attempt 2 of 5                            |
+| `ctx 34%`                 | The conversation is 34% of the way to when omp compacts it                              |
+| `ctx 58% $`               | The model now charges more for each token, so your next message costs more              |
+| `ctx n/a`                 | The agent on screen has no context to read                                              |
+| `Max 20x`                 | Your plan                                                                               |
+| `Max 20x you`             | Your plan, then the part of your account's email before the `@`                         |
+| `Max 20x you@example.com` | Your plan, then your account's whole email                                              |
+| `7d ██░░░ 45%`            | You have used 45% of your 7-day usage. A limit for one model shows its name, as `Fable` |
+| `↑20%`                    | You are using it 20 points faster than an even pace, so you may run out early           |
+| `↓12%`                    | You are using it 12 points slower than an even pace, so you have room to spare          |
+| `↺ 3d`                    | The usage resets in 3 days                                                              |
 
 ### Which limits show
 
@@ -65,7 +66,20 @@ pace. You can change these points in [Settings](#settings).
 
 ### Narrow panes
 
-The status gets shorter as the pane gets narrower:
+omp drops the whole status from its status line when it does not fit, so the status shows the fullest version that
+fits beside your other segments, and gets shorter as space runs out:
+
+![The status with the plan, the whole email, bars, pace and the reset](docs/status-line.png)
+
+![The status with the plan, the part of the email before the @, bars, pace and the reset](docs/status-line-email-name.png)
+
+![The status with the plan, bars, pace and the reset](docs/status-line-plan.png)
+
+![The status with usage percents, short model names and the reset](docs/status-line-short.png)
+
+After that, reset times go, then usage, leaving `ctx` alone.
+
+If the status shows in the row under the input box instead, the pane's width decides:
 
 | Pane width  | What shows                                                         |
 | ----------- | ------------------------------------------------------------------ |
@@ -74,18 +88,6 @@ The status gets shorter as the pane gets narrower:
 | 140 to 199  | Usage and reset times, with a model's name cut to its first letter |
 | 120 to 139  | Usage, without reset times                                         |
 | Under 120   | No usage                                                           |
-
-At 240 columns or more:
-
-![The status at 240 columns or more: the plan with the email's first part, bars, pace and the reset](docs/status-line.png)
-
-From 200 to 239 columns:
-
-![The status from 200 to 239 columns: the plan, bars, pace and the reset](docs/status-line-200.png)
-
-From 140 to 199 columns:
-
-![The status from 140 to 199 columns: usage percents with short model names and the reset](docs/status-line-140.png)
 
 ### Context
 
