@@ -11,3 +11,19 @@ function priced(tokens: number, inclusive: boolean) {
 test("is priced higher at the threshold when the model includes it", () => {
   expect(priced(THRESHOLD, true)).toBe(true);
 });
+
+test("is not priced higher at the threshold when the model does not include it", () => {
+  expect(priced(THRESHOLD, false)).toBe(false);
+});
+
+test("is priced higher over the threshold either way", () => {
+  expect([priced(THRESHOLD + 1, false), priced(THRESHOLD + 1, true)]).toEqual([true, true]);
+});
+
+test("is not priced higher under the threshold either way", () => {
+  expect([priced(THRESHOLD - 1, false), priced(THRESHOLD - 1, true)]).toEqual([false, false]);
+});
+
+test("is never priced higher for a model with no long-context price", () => {
+  expect(isPricedHigher(aContext({ tokens: 900_000 }))).toBe(false);
+});
