@@ -6,7 +6,13 @@ import { aStyle, textOfRow } from "../../helpers/report-rows.ts";
 const NOW = Date.UTC(2026, 11, 9);
 
 test("heads an account with its provider's name, its plan and its email", () => {
-  const account = anAccount({ provider: "anthropic", plan: "Max 20x", email: "owner@example.com", windows: [] });
+  const account = anAccount({
+    provider: "anthropic",
+    inUse: false,
+    plan: "Max 20x",
+    email: "owner@example.com",
+    windows: [],
+  });
 
   expect(accountRowsOf(account, NOW, aStyle())[0]).toEqual({
     key: "claude",
@@ -15,17 +21,21 @@ test("heads an account with its provider's name, its plan and its email", () => 
 });
 
 test("leaves out a plan or an email that omp did not report", () => {
-  const rows = accountRowsOf(anAccount({ provider: "openai-codex", plan: "pro", windows: [] }), NOW, aStyle());
+  const rows = accountRowsOf(
+    anAccount({ provider: "openai-codex", inUse: false, plan: "pro", windows: [] }),
+    NOW,
+    aStyle(),
+  );
 
   expect(textOfRow(rows, "codex")).toBe("pro");
 });
 
-test("marks the account this session uses, under its heading", () => {
-  const inUse = accountRowsOf(anAccount({ inUse: true, windows: [] }), NOW, aStyle());
-  const other = accountRowsOf(anAccount({ inUse: false, windows: [] }), NOW, aStyle());
+test("points at the account this session uses, after its plan and email", () => {
+  const inUse = accountRowsOf(anAccount({ inUse: true, plan: "Max 20x", windows: [] }), NOW, aStyle());
+  const other = accountRowsOf(anAccount({ inUse: false, plan: "Max 20x", windows: [] }), NOW, aStyle());
 
-  expect(inUse[1]).toEqual({ key: "", value: [{ text: "▶ this session's account", tone: "accent" }] });
-  expect(other).toHaveLength(1);
+  expect(inUse[0]?.value).toEqual([{ text: "Max 20x" }, { text: "   ← used by this session", tone: "highlight" }]);
+  expect(other[0]?.value).toEqual([{ text: "Max 20x" }]);
 });
 
 test("lists the account's windows under it", () => {
