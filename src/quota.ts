@@ -25,6 +25,7 @@ import { UsageStatusPart } from "./usage/usage-status-part.ts";
 import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
 import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
 import { OmpCompactionCeiling } from "./context/omp-compaction-ceiling.ts";
+import { OmpAgentSessions } from "./context/omp-agent-sessions.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "registerLinkScheme" | "registerAssistantTextRenderer">;
 
@@ -97,10 +98,7 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
     settings,
     {
       ceilingPercentOf: new OmpCompactionCeiling(getSessionCompactionBoundaries, omp.pi.settings).percentOf,
-      agent: (agentId) => {
-        const session = AgentRegistry.global().get(agentId)?.session;
-        return session && isLocalAgentSession(session) ? session : undefined;
-      },
+      agent: new OmpAgentSessions(() => AgentRegistry.global(), isLocalAgentSession).sessionOf,
       statusLineRoom: new OmpStatusLineRoom(painters),
       buttonActions: { copy: (text) => void copyToClipboard(text), open: openPath },
     },
