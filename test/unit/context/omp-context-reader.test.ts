@@ -89,6 +89,25 @@ test("keeps the model's own long-context threshold until its first dated price c
   expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 200_000, inclusive: false });
 });
 
+test("takes the newest dated price card that has started, in whatever order omp lists them", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 5_000;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: {
+      timeBased: {
+        effectiveRates: [
+          { effectiveFrom: 1_000, longContext: { inputThreshold: 200_000 } },
+          { effectiveFrom: 9_000, longContext: { inputThreshold: 800_000 } },
+          { effectiveFrom: 3_000, longContext: { inputThreshold: 400_000 } },
+        ],
+      },
+    },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 400_000, inclusive: false });
+});
+
 test("reads the size of the model's window", () => {
   const { sut } = makeSUT();
 

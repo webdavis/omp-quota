@@ -16,5 +16,10 @@ export interface ModelPrices extends PriceCard {
 }
 
 export function priceCardInForce(prices: ModelPrices, now: number): PriceCard {
-  return prices.timeBased?.effectiveRates?.find((card) => card.effectiveFrom <= now) ?? prices;
+  const started = (prices.timeBased?.effectiveRates ?? []).filter((card) => card.effectiveFrom <= now);
+  return started.reduce<DatedPriceCard | undefined>(newerOf, undefined) ?? prices;
+}
+
+function newerOf(newest: DatedPriceCard | undefined, card: DatedPriceCard): DatedPriceCard {
+  return newest === undefined || card.effectiveFrom > newest.effectiveFrom ? card : newest;
 }
