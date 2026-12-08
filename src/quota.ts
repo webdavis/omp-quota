@@ -38,7 +38,7 @@ export function quotaWith(
   const clock = new SystemClock();
   const surface = new ChangedOnlyStatusSurface(new OmpStatusSurface(() => context().ui));
   const store = new ReadingsStore(
-    new OmpContextReader({ main: context, ...internals }),
+    new OmpContextReader({ main: context, ...internals }, clock),
     new OmpUsageReader(context),
     clock,
     surface,
