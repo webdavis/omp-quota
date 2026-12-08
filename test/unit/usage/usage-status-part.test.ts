@@ -19,7 +19,9 @@ test("says nothing with no usage reading", () => {
 test("shows a long window past its show point as its id and percent", () => {
   const sut = makeSUT();
 
-  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([{ text: "7d 45%" }]);
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([
+    { text: "7d ██░░░ 45%" },
+  ]);
 });
 
 test("hides a long window under its show point", () => {
@@ -38,7 +40,7 @@ test("labels a window that has a tier with the tier's name", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]) }))).toEqual([
-    { text: "Fable 62%" },
+    { text: "Fable ███░░ 62%" },
   ]);
 });
 
@@ -68,9 +70,9 @@ test("shows one countdown after windows that share a reset", () => {
       }),
     ),
   ).toEqual([
-    { text: "7d 45%" },
+    { text: "7d ██░░░ 45%" },
     { text: "·", tone: "dim" },
-    { text: "Fable 62%" },
+    { text: "Fable ███░░ 62%" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
 });
@@ -83,10 +85,10 @@ test("shows each countdown for windows with different resets", () => {
       aSnapshot({ usage: aUsage([aShortWindow({ resetsAt: 2 * AN_HOUR }), aLongWindow({ resetsAt: 3 * A_DAY })]) }),
     ),
   ).toEqual([
-    { text: "5h 60%" },
+    { text: "5h ███░░ 60%" },
     { text: "\uf1da 2h", tone: "dim" },
     { text: "·", tone: "dim" },
-    { text: "7d 45%" },
+    { text: "7d ██░░░ 45%" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
 });
@@ -120,14 +122,14 @@ test("keeps the two windows nearest their limit when three show", () => {
         ]),
       }),
     ),
-  ).toEqual([{ text: "a 70%" }, { text: "·", tone: "dim" }, { text: "c 50%" }]);
+  ).toEqual([{ text: "a ███░░ 70%" }, { text: "·", tone: "dim" }, { text: "c ██░░░ 50%" }]);
 });
 
 test("dims a stale reading", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ now: THE_STALE_AGE, usage: aUsage([aLongWindow()]) }))).toEqual([
-    { text: "7d 45%", tone: "dim" },
+    { text: "7d ██░░░ 45%", tone: "dim" },
   ]);
 });
 
@@ -141,7 +143,7 @@ test("takes the tone of each window's share", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.8 })]) }))).toEqual([
-    { text: "7d 80%", tone: "warning" },
+    { text: "7d ████░ 80%", tone: "warning" },
   ]);
 });
 
@@ -149,7 +151,7 @@ test("names the plan of the account in use before its figures", () => {
   const sut = makeSUT();
   const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
 
-  expect(sut.render(aSnapshot({ usage }))).toEqual([{ text: "Max 20x", tone: "dim" }, { text: "7d 45%" }]);
+  expect(sut.render(aSnapshot({ usage }))).toEqual([{ text: "Max 20x", tone: "dim" }, { text: "7d ██░░░ 45%" }]);
 });
 
 test("says nothing of the plan while no window shows", () => {
@@ -175,7 +177,7 @@ test("adds the user part of the account's email on a pane with room for it", () 
 
   expect(sut.render(aSnapshot({ columns: ROOM_FOR_THE_EMAIL, usage: { readAt: 0, accounts: [account] } }))).toEqual([
     { text: "Max 20x owner", tone: "dim" },
-    { text: "Fable 45%" },
+    { text: "Fable ██░░░ 45%" },
   ]);
 });
 
@@ -194,5 +196,21 @@ test("separates the windows with a dim dot, so each window reads as a group", ()
         usage: aUsage([aLongWindow({ id: "a", usedFraction: 0.7 }), aLongWindow({ id: "b", usedFraction: 0.5 })]),
       }),
     ),
-  ).toEqual([{ text: "a 70%" }, { text: "·", tone: "dim" }, { text: "b 50%" }]);
+  ).toEqual([{ text: "a ███░░ 70%" }, { text: "·", tone: "dim" }, { text: "b ██░░░ 50%" }]);
+});
+
+test("draws a bar of five cells between the name and the percent", () => {
+  const sut = makeSUT();
+
+  expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([
+    { text: "7d ██░░░ 45%" },
+  ]);
+});
+
+test("leaves the bar out on a pane too narrow for names", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) })),
+  ).toEqual([{ text: "7d 45%" }]);
 });

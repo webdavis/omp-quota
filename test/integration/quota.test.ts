@@ -49,7 +49,7 @@ test("adds usage to the chip once its read lands", async () => {
 
   await omp.emit("turn_end");
 
-  expect(omp.statuses).toEqual(["ctx 34%", "ctx 34% · 7d 45%"]);
+  expect(omp.statuses).toEqual(["ctx 34%", "ctx 34% · 7d ██░░░ 45%"]);
 });
 
 test("shows an approval that waits on the owner until it is answered", async () => {

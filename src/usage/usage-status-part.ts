@@ -4,11 +4,13 @@ import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { hasRoomForNames, type WidthTier, widthTierOf } from "../status/width-tier.ts";
+import { usageBarOf } from "../report/usage-bar.ts";
 import { accountLabelOf } from "./account-label.ts";
 import { countdownTo } from "./countdown.ts";
 import { isStale } from "./staleness.ts";
 
 const A_DAY = 86_400_000;
+const BAR_CELLS = 5;
 const RESET_ICON = "\uf1da";
 const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
@@ -33,7 +35,10 @@ export class UsageStatusPart implements StatusPart {
     );
     const figures = shown.map((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
-      const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };
+      const piece: StatusPiece = {
+        text: `${labelOf(window, tier)} ${hasRoomForNames(tier) ? `${usageBarOf(window.usedFraction, BAR_CELLS)} ` : ""}${figure.text}`,
+        tone: stale ? "dim" : figure.tone,
+      };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
       const countdown =
         tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined
