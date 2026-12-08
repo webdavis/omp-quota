@@ -29,3 +29,13 @@ test("says nothing within ten points of an even burn", () => {
 
   expect(paceOf(window, NOW)).toBeUndefined();
 });
+
+test("says nothing of a window whose reset is unknown", () => {
+  expect(paceOf(aLongWindow({ usedFraction: 0.9 }), NOW)).toBeUndefined();
+});
+
+test("counts no more than the whole window as elapsed, whatever the reset says", () => {
+  const window = aLongWindow({ usedFraction: 0.45, resetsAt: -10 * A_DAY });
+
+  expect(paceOf(window, NOW)).toEqual({ text: "\u219355%", tone: "dim" });
+});
