@@ -12,6 +12,8 @@ export interface SessionEntry {
   message?: { role: string; timestamp: number };
 }
 
+const DRAWN_ENTRY_TYPES = new Set(["message", "custom_message", "compaction", "branch_summary"]);
+
 interface ReplyContext {
   ui: { rerenderMessage(reply: number): void };
   sessionManager: { getBranch(): SessionEntry[] };
@@ -28,7 +30,7 @@ export class OmpReplies implements Replies {
     if (this.latestReply === undefined || !context) return "nowhere";
     this.attached = { reply: this.latestReply, markdown };
     context.ui.rerenderMessage(this.latestReply);
-    const last = context.sessionManager.getBranch().at(-1)?.message;
+    const last = context.sessionManager.getBranch().findLast((entry) => DRAWN_ENTRY_TYPES.has(entry.type))?.message;
     return last?.role === "assistant" && last.timestamp === this.latestReply
       ? "under the last entry"
       : "above later entries";

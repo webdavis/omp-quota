@@ -37,6 +37,14 @@ test("keeps the report, and its buttons, only under the reply the latest report 
   );
 });
 
+test("counts the reply as last when only entries omp does not draw follow it", () => {
+  const { sut, session } = makeSUT();
+  sut.drawn(aBlock());
+  session.branch.push({ type: "credential_pin" }, { type: "model_usage" });
+
+  expect(sut.attach("rows")).toBe("under the last entry");
+});
+
 function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
   return {
     message: { timestamp: 7, content: [{ type: "text" }] },
