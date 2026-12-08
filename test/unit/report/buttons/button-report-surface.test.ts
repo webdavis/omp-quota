@@ -59,6 +59,15 @@ test("leaves a link from another extension, or one the last report did not draw,
   expect(actions.messages).toEqual([]);
 });
 
+test("also prints the report as a notice when later entries follow the reply it is attached to", () => {
+  const { sut, replies, plain } = makeSUT();
+  replies.attachment = "above later entries";
+
+  sut.print(A_REPORT);
+
+  expect(plain.messages).toEqual([{ print: A_REPORT }]);
+});
+
 function makeSUT() {
   const plain = new ReportSurfaceSpy();
   const replies = new RepliesSpy();

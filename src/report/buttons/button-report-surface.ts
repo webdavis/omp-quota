@@ -18,7 +18,7 @@ export class ButtonReportSurface implements ReportSurface {
   print(lines: ReportPiece[][]): void {
     const { markdown, buttons } = replyMarkdownOf(lines, this.paint);
     this.shown = buttons;
-    if (this.replies.attach(markdown) === "nowhere") this.plain.print(lines);
+    if (this.replies.attach(markdown) !== "under the last entry") this.plain.print(lines);
   }
 
   activate(url: string): void {
