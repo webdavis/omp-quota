@@ -20,7 +20,11 @@ export class OmpSpy {
     notify: (message: string) => {
       this.notifications.push(message);
     },
-    theme: { fg: (_color: string, text: string) => text },
+    theme: {
+      fg: (_color: string, text: string) => text,
+      palette: (_slot: number, text: string) => text,
+      italic: (text: string) => text,
+    },
   };
 
   on = (event: string, handler: Handler): void => {

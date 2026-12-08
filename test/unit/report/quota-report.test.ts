@@ -34,9 +34,8 @@ test("reports each account after the context, the one this session uses first", 
     ],
   };
 
-  expect(textOfLines(sut.lines()).slice(2, 6)).toEqual([
-    "claude:         Max 20x",
-    "                ▶ this session's account",
+  expect(textOfLines(sut.lines()).slice(2, 5)).toEqual([
+    "claude:         Max 20x   ← used by this session",
     "",
     "codex:          pro",
   ]);
