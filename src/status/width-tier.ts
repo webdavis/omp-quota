@@ -18,8 +18,24 @@ export function widthTierOf(columns: number): WidthTier {
   return "no usage";
 }
 
-export function hasRoomForNames(tier: WidthTier): boolean {
-  return tier === "full" || tier === "with email" || tier === "with whole email";
+export interface TierShows {
+  usage: boolean;
+  countdown: boolean;
+  namesBarsAndPace: boolean;
+  email: "whole" | "before the @" | "none";
+}
+
+const SHOWS_OF_TIER: Record<WidthTier, TierShows> = {
+  "with whole email": { usage: true, countdown: true, namesBarsAndPace: true, email: "whole" },
+  "with email": { usage: true, countdown: true, namesBarsAndPace: true, email: "before the @" },
+  full: { usage: true, countdown: true, namesBarsAndPace: true, email: "none" },
+  "short names": { usage: true, countdown: true, namesBarsAndPace: false, email: "none" },
+  "no countdown": { usage: true, countdown: false, namesBarsAndPace: false, email: "none" },
+  "no usage": { usage: false, countdown: false, namesBarsAndPace: false, email: "none" },
+};
+
+export function showsOf(tier: WidthTier): TierShows {
+  return SHOWS_OF_TIER[tier];
 }
 
 export function tierThatFits(fitsByTier: readonly boolean[]): WidthTier {
