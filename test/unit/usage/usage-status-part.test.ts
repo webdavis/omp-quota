@@ -67,7 +67,12 @@ test("shows one countdown after windows that share a reset", () => {
         ]),
       }),
     ),
-  ).toEqual([{ text: "7d 45%" }, { text: "Fable 62%" }, { text: "\uf1da 3d", tone: "dim" }]);
+  ).toEqual([
+    { text: "7d 45%" },
+    { text: "·", tone: "dim" },
+    { text: "Fable 62%" },
+    { text: "\uf1da 3d", tone: "dim" },
+  ]);
 });
 
 test("shows each countdown for windows with different resets", () => {
@@ -80,6 +85,7 @@ test("shows each countdown for windows with different resets", () => {
   ).toEqual([
     { text: "5h 60%" },
     { text: "\uf1da 2h", tone: "dim" },
+    { text: "·", tone: "dim" },
     { text: "7d 45%" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
@@ -114,7 +120,7 @@ test("keeps the two windows nearest their limit when three show", () => {
         ]),
       }),
     ),
-  ).toEqual([{ text: "a 70%" }, { text: "c 50%" }]);
+  ).toEqual([{ text: "a 70%" }, { text: "·", tone: "dim" }, { text: "c 50%" }]);
 });
 
 test("dims a stale reading", () => {
@@ -178,3 +184,15 @@ function makeSUT() {
   trackForMemoryLeaks(sut, "UsageStatusPart");
   return sut;
 }
+
+test("separates the windows with a dim dot, so each window reads as a group", () => {
+  const sut = makeSUT();
+
+  expect(
+    sut.render(
+      aSnapshot({
+        usage: aUsage([aLongWindow({ id: "a", usedFraction: 0.7 }), aLongWindow({ id: "b", usedFraction: 0.5 })]),
+      }),
+    ),
+  ).toEqual([{ text: "a 70%" }, { text: "·", tone: "dim" }, { text: "b 50%" }]);
+});

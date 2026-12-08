@@ -10,6 +10,7 @@ import { isStale } from "./staleness.ts";
 
 const A_DAY = 86_400_000;
 const RESET_ICON = "\uf1da";
+const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
 export interface ShowPoints {
   long: number;
@@ -30,7 +31,7 @@ export class UsageStatusPart implements StatusPart {
     const shown = theTwoNearestTheirLimit(
       account.windows.filter((window) => !hasResetSince(usage.readAt, window, now) && this.isPastItsShowPoint(window)),
     );
-    const figures = shown.flatMap((window, index) => {
+    const figures = shown.map((window, index) => {
       const figure = shareFigureOf(window.usedFraction * 100, this.points);
       const piece: StatusPiece = { text: `${labelOf(window, tier)} ${figure.text}`, tone: stale ? "dim" : figure.tone };
       const sharesTheNextReset = shown[index + 1]?.resetsAt === window.resetsAt;
@@ -40,7 +41,8 @@ export class UsageStatusPart implements StatusPart {
           : countdownTo(window.resetsAt, now);
       return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" as const }] : [piece];
     });
-    return figures.length > 0 ? [...accountLabelOf(account, tier), ...figures] : [];
+    const body = figures.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces]));
+    return body.length > 0 ? [...accountLabelOf(account, tier), ...body] : [];
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {
