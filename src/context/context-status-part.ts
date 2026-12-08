@@ -2,6 +2,7 @@ import type { Snapshot } from "../status/status-part.ts";
 import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
+import { isPricedHigher } from "./long-context-price.ts";
 
 export class ContextStatusPart implements StatusPart {
   constructor(private readonly points: SharePoints) {}
@@ -14,8 +15,7 @@ export class ContextStatusPart implements StatusPart {
         ? context.percentOfWindow
         : (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
     const figure = shareFigureOf(share, this.points);
-    const pastThePriceThreshold =
-      context.longContextThreshold !== undefined && context.tokens > context.longContextThreshold;
-    return [{ ...figure, text: `ctx ${figure.text}${pastThePriceThreshold ? " 2×" : ""}` }];
+    const used = { ...figure, text: `ctx ${figure.text}` };
+    return isPricedHigher(context) ? [used, { text: "$", tone: "warning" }] : [used];
   }
 }
