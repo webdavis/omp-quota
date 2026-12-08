@@ -16,9 +16,15 @@ test("heads an account with its provider's name, its plan and its email", () => 
 
   expect(accountRowsOf(account, NOW, aStyle())[0]).toEqual({
     key: "claude",
-    value: [{ text: "Max 20x, owner@example.com" }],
+    value: [{ text: "Max 20x, " }, { text: "owner@example.com", button: { copies: "owner@example.com" } }],
     opens: "https://claude.ai/settings/usage",
   });
+});
+
+test("copies the account's email from the report", () => {
+  const rows = accountRowsOf(anAccount({ email: "owner@example.com", windows: [] }), NOW, aStyle());
+
+  expect(rows[0]?.value).toContainEqual({ text: "owner@example.com", button: { copies: "owner@example.com" } });
 });
 
 test("opens the provider's usage page from the account's row", () => {

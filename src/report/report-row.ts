@@ -1,7 +1,7 @@
-import type { StatusPiece } from "../status/status-piece.ts";
+import type { ReportPiece } from "./report-piece.ts";
 
 export interface ReportRow {
   key: string;
-  value: StatusPiece[];
+  value: ReportPiece[];
   opens?: string;
 }
