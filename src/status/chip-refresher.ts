@@ -3,11 +3,10 @@ import type { Readings } from "../readings/readings.ts";
 import type { Pane } from "./pane.ts";
 import type { OfferedChips, Room } from "./room.ts";
 import type { Snapshot, StatusPart } from "./status-part.ts";
-import { type StatusPiece, textOf } from "./status-piece.ts";
+import { joinedWithDots, textOf } from "./piece-runs.ts";
+import type { StatusPiece } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
 import { TIERS_RICHEST_FIRST, type WidthTier, tierThatFits, widthTierOf } from "./width-tier.ts";
-
-const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
 export class ChipRefresher {
   private watching = false;
@@ -54,7 +53,6 @@ export class ChipRefresher {
   }
 
   private chipOf(snapshot: Snapshot): StatusPiece[] {
-    const spoken = this.parts.map((part) => part.render(snapshot)).filter((pieces) => pieces.length > 0);
-    return spoken.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces]));
+    return joinedWithDots(this.parts.map((part) => part.render(snapshot)));
   }
 }

@@ -2,6 +2,7 @@ import type { UsageWindow } from "../readings/reading.ts";
 import type { Snapshot } from "../status/status-part.ts";
 import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
+import { joinedWithDots } from "../status/piece-runs.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
 import { hasRoomForNames, type WidthTier } from "../status/width-tier.ts";
 import { usageBarOf } from "../report/usage-bar.ts";
@@ -13,7 +14,6 @@ import { isStale } from "./staleness.ts";
 const A_DAY = 86_400_000;
 const BAR_CELLS = 5;
 const RESET_ICON = "\uf1da";
-const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
 export interface ShowPoints {
   long: number;
@@ -48,7 +48,7 @@ export class UsageStatusPart implements StatusPart {
       const reset: StatusPiece[] = countdown ? [{ text: `${RESET_ICON} ${countdown}`, tone: "dim" }] : [];
       return [piece, ...(pace ? [pace] : []), ...reset];
     });
-    const body = figures.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces]));
+    const body = joinedWithDots(figures);
     return body.length > 0 ? [...accountLabelOf(account, tier), ...body] : [];
   }
 

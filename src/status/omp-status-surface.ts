@@ -1,6 +1,7 @@
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import { type PieceTheme, paintedWith } from "./painted-piece.ts";
-import { PIECE_GAP, type StatusPiece } from "./status-piece.ts";
+import { PIECE_GAP } from "./piece-runs.ts";
+import type { StatusPiece } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
 
 const KEY = "omp-quota";
