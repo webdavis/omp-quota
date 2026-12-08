@@ -27,6 +27,15 @@ test("draws the status line as omp does", () => {
   expect(drawn).toEqual({ rows: ["feat/a-branch-name 7d 33%"] });
 });
 
+test("reports nothing while omp's status line has no status segment", () => {
+  const { painters, reports, runAfterPaint } = makeSUT({ shown: "7d 33%", chips: ["7d 33%"] });
+
+  painters.draw(aStatusLine([A_BRANCH]), aPaintContext(30));
+  runAfterPaint();
+
+  expect(reports).toEqual([]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];
