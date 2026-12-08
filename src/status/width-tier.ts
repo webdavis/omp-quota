@@ -20,3 +20,7 @@ export function widthTierOf(columns: number): WidthTier {
 export function hasRoomForNames(tier: WidthTier): boolean {
   return tier === "full" || tier === "with email";
 }
+
+export function tierThatFits(fitsByTier: readonly boolean[]): WidthTier {
+  return TIERS_RICHEST_FIRST[fitsByTier.indexOf(true)] ?? "no usage";
+}

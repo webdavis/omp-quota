@@ -5,7 +5,7 @@ import type { OfferedChips, Room } from "./room.ts";
 import type { Snapshot, StatusPart } from "./status-part.ts";
 import { type StatusPiece, textOf } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
-import { TIERS_RICHEST_FIRST, type WidthTier, widthTierOf } from "./width-tier.ts";
+import { TIERS_RICHEST_FIRST, type WidthTier, tierThatFits, widthTierOf } from "./width-tier.ts";
 
 const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
@@ -44,7 +44,7 @@ export class ChipRefresher {
     this.room.watch(
       () => this.offered,
       (fits) => {
-        this.tierWithRoom = TIERS_RICHEST_FIRST[fits.indexOf(true)];
+        this.tierWithRoom = tierThatFits(fits);
         this.refresh();
       },
     );
