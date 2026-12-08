@@ -3,6 +3,7 @@ import { quotaWith } from "../../src/quota.ts";
 import { type ResolvedSettings, resolvedSettingsOf } from "../../src/settings/resolved-settings.ts";
 import { OmpSpy } from "../helpers/omp-spy.ts";
 import { trackForMemoryLeaks } from "../helpers/track-for-memory-leaks.ts";
+import { RoomSpy } from "../helpers/room-spy.ts";
 import { aReport } from "../helpers/omp-usage-spy.ts";
 
 test("shows the context share after a turn", async () => {
@@ -126,7 +127,7 @@ function makeSUT(settings: Partial<ResolvedSettings> = {}) {
   quotaWith(
     omp as never,
     { ...resolvedSettingsOf({}), ...settings },
-    { ceilingPercentOf: () => 50, agent: () => undefined },
+    { ceilingPercentOf: () => 50, agent: () => undefined, statusLineRoom: new RoomSpy() },
     { columns: 200 },
   );
   trackForMemoryLeaks(omp, "OmpSpy");

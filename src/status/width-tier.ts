@@ -1,5 +1,13 @@
 export type WidthTier = "with email" | "full" | "short names" | "no countdown" | "no usage";
 
+export const TIERS_RICHEST_FIRST: readonly WidthTier[] = [
+  "with email",
+  "full",
+  "short names",
+  "no countdown",
+  "no usage",
+];
+
 // omp drops the whole status when it does not fit beside the left side of the bar, so the long tiers need room for both.
 export function widthTierOf(columns: number): WidthTier {
   if (columns >= 240) return "with email";
