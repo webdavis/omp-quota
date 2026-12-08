@@ -5,12 +5,13 @@ import type { OfferedChips, Room } from "./room.ts";
 import type { Snapshot, StatusPart } from "./status-part.ts";
 import { type StatusPiece, textOf } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
-import { TIERS_RICHEST_FIRST, widthTierOf } from "./width-tier.ts";
+import { TIERS_RICHEST_FIRST, type WidthTier, widthTierOf } from "./width-tier.ts";
 
 const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
 export class ChipRefresher {
   private watching = false;
+  private tierWithRoom: WidthTier | undefined;
   private offered: OfferedChips | undefined;
 
   constructor(
@@ -31,7 +32,7 @@ export class ChipRefresher {
       waits: this.readings.waits(),
     };
     const chips = TIERS_RICHEST_FIRST.map((tier) => this.chipOf({ ...readings, tier }));
-    const chip = chips[TIERS_RICHEST_FIRST.indexOf(widthTierOf(this.pane.columns()))] ?? [];
+    const chip = chips[TIERS_RICHEST_FIRST.indexOf(this.tierWithRoom ?? widthTierOf(this.pane.columns()))] ?? [];
     if (chip.length === 0) return this.surface.clear();
     this.offered = { shown: textOf(chip), chips: chips.map(textOf) };
     this.surface.show(chip);
@@ -42,7 +43,10 @@ export class ChipRefresher {
     this.watching = true;
     this.room.watch(
       () => this.offered,
-      () => {},
+      (fits) => {
+        this.tierWithRoom = TIERS_RICHEST_FIRST[fits.indexOf(true)];
+        this.refresh();
+      },
     );
   }
 
