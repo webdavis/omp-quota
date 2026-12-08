@@ -19,6 +19,14 @@ test("reports which offered chips fit beside the other segments once omp has dra
   expect(reports).toEqual([[false, true]]);
 });
 
+test("draws the status line as omp does", () => {
+  const { painters } = makeSUT({ shown: "7d 33%", chips: ["7d 33%"] });
+
+  const drawn = painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "7d 33%")]), aPaintContext(30));
+
+  expect(drawn).toEqual({ rows: ["feat/a-branch-name 7d 33%"] });
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];
