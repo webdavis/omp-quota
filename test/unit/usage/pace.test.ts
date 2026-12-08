@@ -23,3 +23,9 @@ test("says how many points a window is behind an even burn, dim", () => {
 
   expect(paceOf(window, NOW)).toEqual({ text: "\u219320%", tone: "dim" });
 });
+
+test("says nothing within ten points of an even burn", () => {
+  const window = aLongWindow({ usedFraction: 0.58, resetsAt: HALF_WAY });
+
+  expect(paceOf(window, NOW)).toBeUndefined();
+});

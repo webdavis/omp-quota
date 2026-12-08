@@ -9,5 +9,6 @@ export function paceOf(window: UsageWindow, now: number): StatusPiece | undefine
   const elapsed = 1 - (resetsAt - now) / window.durationMilliseconds;
   const points = Math.round((window.usedFraction - elapsed) * 100);
   if (points <= -POINTS_THAT_SHOW) return { text: `↓${-points}%`, tone: "dim" };
+  if (points < POINTS_THAT_SHOW) return undefined;
   return { text: `↑${points}%`, tone: points >= POINTS_THAT_ALERT ? "error" : "warning" };
 }
