@@ -7,6 +7,7 @@ import { hasRoomForNames, type WidthTier, widthTierOf } from "../status/width-ti
 import { usageBarOf } from "../report/usage-bar.ts";
 import { accountLabelOf } from "./account-label.ts";
 import { countdownTo } from "./countdown.ts";
+import { paceOf } from "./pace.ts";
 import { isStale } from "./staleness.ts";
 
 const A_DAY = 86_400_000;
@@ -44,7 +45,9 @@ export class UsageStatusPart implements StatusPart {
         tier === "no countdown" || sharesTheNextReset || window.resetsAt === undefined
           ? undefined
           : countdownTo(window.resetsAt, now);
-      return countdown ? [piece, { text: `${RESET_ICON} ${countdown}`, tone: "dim" as const }] : [piece];
+      const pace = hasRoomForNames(tier) ? paceOf(window, now) : undefined;
+      const reset: StatusPiece[] = countdown ? [{ text: `${RESET_ICON} ${countdown}`, tone: "dim" }] : [];
+      return [piece, ...(pace ? [pace] : []), ...reset];
     });
     const body = figures.flatMap((pieces, index) => (index === 0 ? pieces : [SEPARATOR, ...pieces]));
     return body.length > 0 ? [...accountLabelOf(account, tier), ...body] : [];

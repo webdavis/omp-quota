@@ -71,6 +71,7 @@ test("shows one countdown after windows that share a reset", () => {
     ),
   ).toEqual([
     { text: "7d ██░░░ 45%" },
+    { text: "↓12%", tone: "dim" },
     { text: "·", tone: "dim" },
     { text: "Fable ███░░ 62%" },
     { text: "\uf1da 3d", tone: "dim" },
@@ -89,6 +90,7 @@ test("shows each countdown for windows with different resets", () => {
     { text: "\uf1da 2h", tone: "dim" },
     { text: "·", tone: "dim" },
     { text: "7d ██░░░ 45%" },
+    { text: "↓12%", tone: "dim" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
 });
@@ -213,4 +215,25 @@ test("leaves the bar out on a pane too narrow for names", () => {
   expect(
     sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) })),
   ).toEqual([{ text: "7d 45%" }]);
+});
+
+test("shows how far a window is ahead of an even pace, after its percent", () => {
+  const sut = makeSUT();
+  const window = aLongWindow({ usedFraction: 0.7, resetsAt: 3.5 * A_DAY });
+
+  expect(sut.render(aSnapshot({ usage: aUsage([window]) }))).toEqual([
+    { text: "7d ███░░ 70%" },
+    { text: "↑20%", tone: "warning" },
+    { text: "\uf1da 3d", tone: "dim" },
+  ]);
+});
+
+test("leaves the pace out on a pane too narrow for names", () => {
+  const sut = makeSUT();
+  const window = aLongWindow({ usedFraction: 0.7, resetsAt: 3.5 * A_DAY });
+
+  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([window]) }))).toEqual([
+    { text: "7d 70%" },
+    { text: "\uf1da 3d", tone: "dim" },
+  ]);
 });
