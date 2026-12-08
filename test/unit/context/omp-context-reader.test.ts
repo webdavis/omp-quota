@@ -43,11 +43,21 @@ test("says the ceiling is unreadable when omp's read throws", () => {
   expect(sut.read(undefined)?.ceilingPercentOfWindow).toBe("unreadable");
 });
 
-test("gives the model's long-context price threshold", () => {
+test("gives the model's long-context price threshold, and whether the threshold itself is priced higher", () => {
+  const { sut, omp } = makeSUT();
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: { longContext: { inputThreshold: 272_000, inputThresholdInclusive: true } },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 272_000, inclusive: true });
+});
+
+test("takes a threshold that does not say it is inclusive as exclusive", () => {
   const { sut, omp } = makeSUT();
   omp.mainSource = aSource(170_000, { ...A_MODEL, cost: { longContext: { inputThreshold: 272_000 } } });
 
-  expect(sut.read(undefined)?.longContextThreshold).toBe(272_000);
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 272_000, inclusive: false });
 });
 
 test("reads the size of the model's window", () => {

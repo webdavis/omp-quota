@@ -3,7 +3,7 @@ export interface ContextReading {
   windowTokens: number;
   percentOfWindow: number;
   ceilingPercentOfWindow: number | "off" | "unreadable";
-  longContextThreshold?: number;
+  longContext?: { inputThreshold: number; inclusive: boolean };
 }
 
 export interface UsageWindow {

@@ -3,7 +3,7 @@ import type { ContextReading } from "../readings/reading.ts";
 
 export interface ContextModel {
   contextWindow: number | null;
-  cost?: { longContext?: { inputThreshold?: number } };
+  cost?: { longContext?: { inputThreshold?: number; inputThresholdInclusive?: boolean } };
 }
 
 export interface ContextSource {
@@ -24,13 +24,20 @@ export class OmpContextReader implements ContextReader {
     const source = agentId === undefined ? this.omp.main() : this.omp.agent(agentId);
     const usage = source?.getContextUsage();
     if (!source?.model || !usage) return undefined;
-    const threshold = source.model.cost?.longContext?.inputThreshold;
+    const longContext = source.model.cost?.longContext;
     return {
       tokens: usage.tokens,
       windowTokens: usage.contextWindow,
       percentOfWindow: usage.percent,
       ceilingPercentOfWindow: this.ceilingOf(source.model),
-      ...(threshold === undefined ? {} : { longContextThreshold: threshold }),
+      ...(longContext?.inputThreshold === undefined
+        ? {}
+        : {
+            longContext: {
+              inputThreshold: longContext.inputThreshold,
+              inclusive: longContext.inputThresholdInclusive === true,
+            },
+          }),
     };
   }
 

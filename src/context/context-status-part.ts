@@ -15,7 +15,7 @@ export class ContextStatusPart implements StatusPart {
         : (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
     const figure = shareFigureOf(share, this.points);
     const pastThePriceThreshold =
-      context.longContextThreshold !== undefined && context.tokens > context.longContextThreshold;
+      context.longContext !== undefined && context.tokens > context.longContext.inputThreshold;
     return [{ ...figure, text: `ctx ${figure.text}${pastThePriceThreshold ? " 2×" : ""}` }];
   }
 }
