@@ -14,7 +14,7 @@ omp plugin install npm:@webdavis/omp-quota
 
 Restart omp after the install.
 
-## Use
+## Usage
 
 There is nothing to do. The status shows for the main agent in omp's interactive screen.
 
