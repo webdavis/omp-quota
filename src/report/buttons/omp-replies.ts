@@ -7,22 +7,31 @@ export interface ReplyBlock {
   streaming: boolean;
 }
 
-interface RedrawingUI {
-  rerenderMessage(reply: number): void;
+export interface SessionEntry {
+  type: string;
+  message?: { role: string; timestamp: number };
+}
+
+interface ReplyContext {
+  ui: { rerenderMessage(reply: number): void };
+  sessionManager: { getLeafEntry(): SessionEntry | undefined };
 }
 
 export class OmpReplies implements Replies {
   private latestReply: number | undefined;
   private attached: { reply: number; markdown: string } | undefined;
 
-  constructor(private readonly currentUI: () => RedrawingUI | undefined) {}
+  constructor(private readonly current: () => ReplyContext | undefined) {}
 
   attach(markdown: string): Attachment {
-    const ui = this.currentUI();
-    if (this.latestReply === undefined || !ui) return "nowhere";
+    const context = this.current();
+    if (this.latestReply === undefined || !context) return "nowhere";
     this.attached = { reply: this.latestReply, markdown };
-    ui.rerenderMessage(this.latestReply);
-    return "under the last entry";
+    context.ui.rerenderMessage(this.latestReply);
+    const last = context.sessionManager.getLeafEntry()?.message;
+    return last?.role === "assistant" && last.timestamp === this.latestReply
+      ? "under the last entry"
+      : "above later entries";
   }
 
   drawn(block: ReplyBlock): string | undefined {

@@ -66,7 +66,7 @@ export function quotaWith(
   lifecycle.attach(omp);
 
   const report = new QuotaReport(store, clock, { points, timeZone: undefined });
-  const replies = new OmpReplies(() => context().ui);
+  const replies = new OmpReplies(() => context());
   const buttons = new ButtonReportSurface(
     new OmpReportSurface(() => context().ui),
     replies,

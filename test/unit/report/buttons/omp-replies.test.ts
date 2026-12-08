@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { OmpReplies, type ReplyBlock } from "../../../../src/report/buttons/omp-replies.ts";
+import { OmpReplies, type ReplyBlock, type SessionEntry } from "../../../../src/report/buttons/omp-replies.ts";
 import { trackForMemoryLeaks } from "../../../helpers/track-for-memory-leaks.ts";
 
 test("draws what was attached under the latest reply, and redraws that reply", () => {
@@ -11,6 +11,15 @@ test("draws what was attached under the latest reply, and redraws that reply", (
   expect(attached).toBe("under the last entry");
   expect(redrawn).toEqual([7]);
   expect(sut.drawn(aBlock())).toBe("Done.\n\n---\n\n[claude:](omp-quota:open/0)");
+});
+
+test("still attaches under the latest reply when something else came after it, and says so", () => {
+  const { sut, redrawn, session } = makeSUT();
+  sut.drawn(aBlock());
+  session.leaf = { type: "message", message: { role: "bashExecution", timestamp: 9 } };
+
+  expect(sut.attach("rows")).toBe("above later entries");
+  expect(redrawn).toEqual([7]);
 });
 
 function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
@@ -25,9 +34,15 @@ function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
 
 function makeSUT() {
   const redrawn: number[] = [];
-  const sut = new OmpReplies(() => ({ rerenderMessage: (reply) => void redrawn.push(reply) }));
+  const session: { leaf: SessionEntry | undefined } = {
+    leaf: { type: "message", message: { role: "assistant", timestamp: 7 } },
+  };
+  const sut = new OmpReplies(() => ({
+    ui: { rerenderMessage: (reply) => void redrawn.push(reply) },
+    sessionManager: { getLeafEntry: () => session.leaf },
+  }));
   trackForMemoryLeaks(sut, "OmpReplies");
-  return { sut, redrawn };
+  return { sut, redrawn, session };
 }
 
 test("attaches nothing before any reply was drawn", () => {

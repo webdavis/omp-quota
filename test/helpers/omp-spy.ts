@@ -12,6 +12,7 @@ export class OmpSpy {
   reports: OmpUsageReport[] = [];
   linkSchemes: string[] = [];
   redrawnReplies: number[] = [];
+  lastEntry: { type: string; message: { role: string; timestamp: number } } | undefined;
   private replyRenderer: ((block: object) => string | undefined) | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
@@ -51,6 +52,7 @@ export class OmpSpy {
   };
 
   drawReply(text: string, timestamp = 1): string | undefined {
+    this.lastEntry = { type: "message", message: { role: "assistant", timestamp } };
     return this.replyRenderer?.({
       message: { timestamp, content: [{ type: "text" }] },
       contentIndex: 0,
@@ -75,7 +77,7 @@ export class OmpSpy {
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       model: { provider: "anthropic", contextWindow: 1_000_000 },
       getContextUsage: () => ({ tokens: this.tokens, contextWindow: 1_000_000, percent: this.tokens / 10_000 }),
-      sessionManager: { getSessionId: () => "session-1" },
+      sessionManager: { getSessionId: () => "session-1", getLeafEntry: () => this.lastEntry },
       modelRegistry: {
         getProviderBaseUrl: () => undefined,
         authStorage: {
