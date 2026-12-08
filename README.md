@@ -154,23 +154,14 @@ extension tells you so when the session starts.
 
 ### Setup
 
-Install the dependencies:
+Run this once after cloning:
 
 ```bash
-bun install
+bun run setup
 ```
 
-Install the linters for the GitHub Actions workflows and the shell scripts:
-
-```bash
-brew install actionlint zizmor shellcheck shfmt
-```
-
-Log in to GitHub, so zizmor can call the GitHub API as CI does:
-
-```bash
-gh auth login
-```
+It installs the dependencies, installs the linters for the GitHub Actions workflows and the shell scripts with
+Homebrew, and logs you in to GitHub if you are not already, so zizmor can call the GitHub API as CI does.
 
 ### Commands
 
