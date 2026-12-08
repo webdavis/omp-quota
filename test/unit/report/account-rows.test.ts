@@ -31,6 +31,12 @@ test("opens the provider's usage page from the account's row", () => {
   ]);
 });
 
+test("opens nothing for a provider whose usage page omp-quota does not know", () => {
+  const rows = accountRowsOf(anAccount({ provider: "another-provider", windows: [] }), NOW, aStyle());
+
+  expect(rows[0]?.opens).toBeUndefined();
+});
+
 test("leaves out a plan or an email that omp did not report", () => {
   const rows = accountRowsOf(
     anAccount({ provider: "openai-codex", inUse: false, plan: "pro", windows: [] }),
