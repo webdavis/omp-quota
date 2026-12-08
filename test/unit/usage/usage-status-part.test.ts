@@ -182,6 +182,16 @@ test("adds the user part of the account's email on a pane with room for it", () 
   ]);
 });
 
+test("adds the whole email on a status line with room for it", () => {
+  const sut = makeSUT();
+  const account = anAccount({ plan: "Max 20x", email: "owner@example.com", windows: [aLongWindow({ tier: "fable" })] });
+
+  expect(sut.render(aSnapshot({ tier: "with whole email", usage: { readAt: 0, accounts: [account] } }))).toEqual([
+    { text: "Max 20x owner@example.com", tone: "dim" },
+    { text: "Fable ██░░░ 45%", tone: "success" },
+  ]);
+});
+
 function makeSUT() {
   const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");

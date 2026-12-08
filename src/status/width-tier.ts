@@ -1,6 +1,7 @@
-export type WidthTier = "with email" | "full" | "short names" | "no countdown" | "no usage";
+export type WidthTier = "with whole email" | "with email" | "full" | "short names" | "no countdown" | "no usage";
 
 export const TIERS_RICHEST_FIRST: readonly WidthTier[] = [
+  "with whole email",
   "with email",
   "full",
   "short names",
@@ -18,7 +19,7 @@ export function widthTierOf(columns: number): WidthTier {
 }
 
 export function hasRoomForNames(tier: WidthTier): boolean {
-  return tier === "full" || tier === "with email";
+  return tier === "full" || tier === "with email" || tier === "with whole email";
 }
 
 export function tierThatFits(fitsByTier: readonly boolean[]): WidthTier {
