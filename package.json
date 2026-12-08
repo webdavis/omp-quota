@@ -40,12 +40,12 @@
       },
       "warnAt": {
         "type": "number",
-        "default": 80,
+        "default": 70,
         "description": "The percent at which a figure turns to the warning colour."
       },
       "alertAt": {
         "type": "number",
-        "default": 95,
+        "default": 90,
         "description": "The percent at which a figure turns to the error colour and gets an exclamation mark."
       }
     }

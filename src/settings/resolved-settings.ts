@@ -6,7 +6,7 @@ export interface ResolvedSettings {
   notices: string[];
 }
 
-const DEFAULTS = { showLongWindowsAt: 30, showShortWindowsAt: 50, warnAt: 80, alertAt: 95 };
+const DEFAULTS = { showLongWindowsAt: 30, showShortWindowsAt: 50, warnAt: 70, alertAt: 90 };
 type Name = keyof typeof DEFAULTS;
 
 export function resolvedSettingsOf(stored: Record<string, unknown>): ResolvedSettings {
