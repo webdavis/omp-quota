@@ -1,4 +1,4 @@
-import type { Attachment, Replies } from "./replies.ts";
+import type { Replies } from "./replies.ts";
 
 export interface ReplyBlock {
   message: { timestamp: number; content: { type: string }[] };
@@ -25,15 +25,13 @@ export class OmpReplies implements Replies {
 
   constructor(private readonly current: () => ReplyContext | undefined) {}
 
-  attach(markdown: string): Attachment {
+  attach(markdown: string, otherwise: () => void): void {
     const context = this.current();
-    if (this.latestReply === undefined || !context) return "nowhere";
+    if (this.latestReply === undefined || !context) return otherwise();
     this.attached = { reply: this.latestReply, markdown };
     context.ui.rerenderMessage(this.latestReply);
     const last = context.sessionManager.getBranch().findLast((entry) => DRAWN_ENTRY_TYPES.has(entry.type))?.message;
-    return last?.role === "assistant" && last.timestamp === this.latestReply
-      ? "under the last entry"
-      : "above later entries";
+    if (last?.role !== "assistant" || last.timestamp !== this.latestReply) otherwise();
   }
 
   drawn(block: ReplyBlock): string | undefined {
