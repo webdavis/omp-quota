@@ -60,6 +60,14 @@ test("reports again only when what fits changes", () => {
   ]);
 });
 
+test("reports after omp has drawn, never while it draws", () => {
+  const { painters, reports } = makeSUT({ shown: "7d 33%", chips: ["7d 33%"] });
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "7d 33%")]), aPaintContext(30));
+
+  expect(reports).toEqual([]);
+});
+
 function makeSUT(offered: OfferedChips | undefined) {
   const painters = new StatusLinePaintersFake();
   const pending: (() => void)[] = [];
