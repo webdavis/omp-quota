@@ -10,6 +10,9 @@ export class OmpSpy {
   agentKind: "main" | "sub" = "main";
   tokens = 170_000;
   reports: OmpUsageReport[] = [];
+  linkSchemes: string[] = [];
+  redrawnReplies: number[] = [];
+  private replyRenderer: ((block: object) => string | undefined) | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
   private readonly pending: (() => unknown)[] = [];
@@ -19,6 +22,9 @@ export class OmpSpy {
     },
     notify: (message: string) => {
       this.notifications.push(message);
+    },
+    rerenderMessage: (reply: number) => {
+      this.redrawnReplies.push(reply);
     },
     theme: {
       fg: (_color: string, text: string) => text,
@@ -35,6 +41,23 @@ export class OmpSpy {
   registerCommand = (name: string, options: { handler: (args: string, ctx: never) => unknown }): void => {
     this.commands.set(name, options.handler);
   };
+
+  registerLinkScheme = (scheme: string): void => {
+    this.linkSchemes.push(scheme);
+  };
+
+  registerAssistantTextRenderer = (renderer: (block: object) => string | undefined): void => {
+    this.replyRenderer = renderer;
+  };
+
+  drawReply(text: string, timestamp = 1): string | undefined {
+    return this.replyRenderer?.({
+      message: { timestamp, content: [{ type: "text" }] },
+      contentIndex: 0,
+      text,
+      streaming: false,
+    });
+  }
 
   async emit(event: string, payload: object = {}): Promise<void> {
     await this.handlers.get(event)?.({ type: event, ...payload } as never, this.context() as never);

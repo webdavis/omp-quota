@@ -14,18 +14,24 @@ import type { Room } from "./status/room.ts";
 import { OmpStatusLineRoom } from "./status/omp-status-line-room.ts";
 import { OmpReportSurface } from "./report/omp-report-surface.ts";
 import { QuotaReport } from "./report/quota-report.ts";
+import type { ButtonActions } from "./report/buttons/button-actions.ts";
+import { ButtonReportSurface } from "./report/buttons/button-report-surface.ts";
+import { OmpReplies } from "./report/buttons/omp-replies.ts";
+import { LINK_SCHEME } from "./report/buttons/reply-markdown.ts";
+import { paintedWith } from "./status/painted-piece.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
 import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
 import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
 
-type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
+type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "registerLinkScheme" | "registerAssistantTextRenderer">;
 
 export interface OmpInternals {
   ceilingPercentOf(model: ContextModel): number | null;
   agent(agentId: string): ContextSource | undefined;
   statusLineRoom: Room;
+  buttonActions: ButtonActions;
 }
 
 export function quotaWith(
@@ -60,9 +66,19 @@ export function quotaWith(
   lifecycle.attach(omp);
 
   const report = new QuotaReport(store, clock, { points, timeZone: undefined });
+  const replies = new OmpReplies(() => context().ui);
+  const buttons = new ButtonReportSurface(
+    new OmpReportSurface(() => context().ui),
+    replies,
+    (piece) => paintedWith(context().ui.theme, piece),
+    internals.buttonActions,
+  );
+  omp.registerLinkScheme(LINK_SCHEME);
+  omp.registerAssistantTextRenderer((block) => replies.drawn(block));
+  omp.on("link_activate", ({ url }) => buttons.activate(url));
   omp.registerCommand("quota", {
     description: "Show what omp-quota last read: context, usage and the last read errors",
-    handler: async (_args, ctx) => new OmpReportSurface(() => ctx.ui).print(report.lines()),
+    handler: async () => buttons.print(report.lines()),
   });
 }
 
@@ -73,6 +89,8 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
   const { isLocalAgentSession } = await import("@oh-my-pi/pi-coding-agent/session/agent-session-handle");
   const { activeTerminalDriver } = await import("@oh-my-pi/pi-tui/driver/session");
   const painters = await import("@oh-my-pi/pi-tui/term/paint");
+  const { copyToClipboard } = await import("@oh-my-pi/pi-coding-agent/utils/clipboard");
+  const { openPath } = await import("@oh-my-pi/pi-coding-agent/utils/open");
   quotaWith(
     omp,
     settings,
@@ -85,6 +103,7 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
         return session && isLocalAgentSession(session) ? session : undefined;
       },
       statusLineRoom: new OmpStatusLineRoom(painters),
+      buttonActions: { copy: (text) => void copyToClipboard(text), open: openPath },
     },
     new OmpTerminalWidth(activeTerminalDriver, process.stdout),
   );
