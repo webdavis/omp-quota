@@ -36,3 +36,11 @@ test("attaches nothing before any reply was drawn", () => {
   expect(sut.attach("rows")).toBe(false);
   expect(redrawn).toEqual([]);
 });
+
+test("leaves an older reply as it was", () => {
+  const { sut } = makeSUT();
+  sut.drawn(aBlock());
+  sut.attach("rows");
+
+  expect(sut.drawn(aBlock({ message: { timestamp: 3, content: [{ type: "text" }] } }))).toBeUndefined();
+});

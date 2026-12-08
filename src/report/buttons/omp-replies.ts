@@ -13,20 +13,21 @@ interface RedrawingUI {
 
 export class OmpReplies implements Replies {
   private latestReply: number | undefined;
-  private attached: string | undefined;
+  private attached: { reply: number; markdown: string } | undefined;
 
   constructor(private readonly currentUI: () => RedrawingUI | undefined) {}
 
   attach(markdown: string): boolean {
     const ui = this.currentUI();
     if (this.latestReply === undefined || !ui) return false;
-    this.attached = markdown;
+    this.attached = { reply: this.latestReply, markdown };
     ui.rerenderMessage(this.latestReply);
     return true;
   }
 
   drawn(block: ReplyBlock): string | undefined {
     this.latestReply = block.message.timestamp;
-    return this.attached === undefined ? undefined : `${block.text}\n\n---\n\n${this.attached}`;
+    if (this.attached?.reply !== block.message.timestamp) return undefined;
+    return `${block.text}\n\n---\n\n${this.attached.markdown}`;
   }
 }
