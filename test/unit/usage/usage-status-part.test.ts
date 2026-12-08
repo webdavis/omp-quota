@@ -193,7 +193,7 @@ test("adds the whole email on a status line with room for it", () => {
 });
 
 function makeSUT() {
-  const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95 }, { long: 30, short: 50 });
+  const sut = new UsageStatusPart({ warnAt: 80, alertAt: 95, showLongWindowsAt: 30, showShortWindowsAt: 50 });
   trackForMemoryLeaks(sut, "UsageStatusPart");
   return sut;
 }

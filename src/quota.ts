@@ -52,23 +52,18 @@ export function quotaWith(
     clock,
     surface,
   );
-  const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(
     store,
     clock,
     new ProcessPane(output),
-    [
-      new AttentionStatusPart(),
-      new ContextStatusPart(points),
-      new UsageStatusPart(points, { long: settings.showLongWindowsAt, short: settings.showShortWindowsAt }),
-    ],
+    [new AttentionStatusPart(), new ContextStatusPart(settings), new UsageStatusPart(settings)],
     surface,
     internals.statusLineRoom,
   );
   const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
   lifecycle.attach(omp);
 
-  const report = new QuotaReport(store, clock, { points, timeZone: undefined });
+  const report = new QuotaReport(store, clock, { points: settings, timeZone: undefined });
   const replies = new OmpReplies(() => context());
   const buttons = new ButtonReportSurface(
     new OmpReportSurface(() => context().ui),

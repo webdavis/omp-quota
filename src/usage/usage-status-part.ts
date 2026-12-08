@@ -16,15 +16,12 @@ const BAR_CELLS = 5;
 const RESET_ICON = "\uf1da";
 
 export interface ShowPoints {
-  long: number;
-  short: number;
+  showLongWindowsAt: number;
+  showShortWindowsAt: number;
 }
 
 export class UsageStatusPart implements StatusPart {
-  constructor(
-    private readonly points: SharePoints,
-    private readonly showAt: ShowPoints,
-  ) {}
+  constructor(private readonly points: SharePoints & ShowPoints) {}
 
   render({ usage, now, tier }: Snapshot): StatusPiece[] {
     const shows = showsOf(tier);
@@ -54,7 +51,8 @@ export class UsageStatusPart implements StatusPart {
   }
 
   private isPastItsShowPoint(window: UsageWindow): boolean {
-    const showAt = window.durationMilliseconds >= A_DAY ? this.showAt.long : this.showAt.short;
+    const showAt =
+      window.durationMilliseconds >= A_DAY ? this.points.showLongWindowsAt : this.points.showShortWindowsAt;
     return window.usedFraction * 100 >= showAt;
   }
 }
