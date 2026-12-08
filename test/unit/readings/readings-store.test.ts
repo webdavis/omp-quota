@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ReadingsStore } from "../../../src/readings/readings-store.ts";
-import { aContext, aLongWindow, aUsage } from "../../helpers/a-snapshot.ts";
+import { aContext, aLongWindow, anAccount, aUsage } from "../../helpers/a-snapshot.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { ContextReaderSpy } from "../../helpers/context-reader-spy.ts";
 import { StatusSurfaceSpy } from "../../helpers/status-surface-spy.ts";
@@ -51,7 +51,7 @@ test("samples the context of the agent on screen", () => {
 
 test("gives the usage it sampled, with the time its read began", async () => {
   const { sut, usageReader, clock } = makeSUT();
-  usageReader.windows = [aLongWindow()];
+  usageReader.accounts = [anAccount()];
   clock.time = 42;
 
   const read = await sut.sampleUsage();
@@ -81,7 +81,7 @@ test("reads usage again once the interval has passed", async () => {
 
 test("keeps a usage error beside the last good reading", async () => {
   const { sut, usageReader, clock } = makeSUT();
-  usageReader.windows = [aLongWindow()];
+  usageReader.accounts = [anAccount()];
   await sut.sampleUsage();
   usageReader.failure = new Error("offline");
   clock.time = THE_USAGE_INTERVAL;

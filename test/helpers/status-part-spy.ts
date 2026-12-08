@@ -5,7 +5,7 @@ import type { StatusPiece } from "../../src/status/status-piece.ts";
 export class StatusPartSpy implements StatusPart {
   messages: { render: Snapshot }[] = [];
 
-  constructor(private readonly pieces: StatusPiece[] = []) {}
+  constructor(public pieces: StatusPiece[] = []) {}
 
   render(snapshot: Snapshot): StatusPiece[] {
     this.messages.push({ render: snapshot });

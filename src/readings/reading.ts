@@ -1,8 +1,9 @@
 export interface ContextReading {
   tokens: number;
+  windowTokens: number;
   percentOfWindow: number;
   ceilingPercentOfWindow: number | "off" | "unreadable";
-  longContextThreshold?: number;
+  longContext?: { inputThreshold: number; inclusive: boolean };
 }
 
 export interface UsageWindow {
@@ -13,9 +14,17 @@ export interface UsageWindow {
   resetsAt?: number;
 }
 
+export interface UsageAccount {
+  provider: string;
+  inUse: boolean;
+  plan?: string;
+  email?: string;
+  windows: UsageWindow[];
+}
+
 export interface UsageReading {
   readAt: number;
-  windows: UsageWindow[];
+  accounts: UsageAccount[];
 }
 
 export type Wait =

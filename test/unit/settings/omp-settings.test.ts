@@ -16,7 +16,7 @@ test("resolves the defaults when omp's settings cannot be read", async () => {
   const { sut, store } = makeSUT();
   store.cannotBeRead();
 
-  expect((await sut.resolve("/a/project")).warnAt).toBe(80);
+  expect((await sut.resolve("/a/project")).warnAt).toBe(70);
 });
 
 function makeSUT() {

@@ -7,7 +7,7 @@ test("says the share of the ceiling", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: 50 }) }))).toEqual([
-    { text: "ctx 34%" },
+    { text: "ctx 34%", tone: "success" },
   ]);
 });
 
@@ -15,7 +15,7 @@ test("says the share of the window when there is no ceiling", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: "off" }) }))).toEqual([
-    { text: "ctx 17%" },
+    { text: "ctx 17%", tone: "success" },
   ]);
 });
 
@@ -27,17 +27,22 @@ test("says the token count when the ceiling cannot be read", () => {
   ).toEqual([{ text: "ctx 250K" }]);
 });
 
-test("says a dash when the agent on screen has no reading", () => {
+test("says n/a when the agent on screen has no reading", () => {
   const sut = makeSUT();
 
-  expect(sut.render(aSnapshot())).toEqual([{ text: "ctx –", tone: "dim" }]);
+  expect(sut.render(aSnapshot())).toEqual([{ text: "ctx n/a", tone: "dim" }]);
 });
 
-test("marks the double price past the long-context threshold", () => {
+test("marks the context with a dollar sign in the warning tone once the next request is priced higher", () => {
   const sut = makeSUT();
 
-  expect(sut.render(aSnapshot({ context: aContext({ tokens: 200_001, longContextThreshold: 200_000 }) }))).toEqual([
-    { text: "ctx 34% 2×" },
+  expect(
+    sut.render(
+      aSnapshot({ context: aContext({ tokens: 200_001, longContext: { inputThreshold: 200_000, inclusive: false } }) }),
+    ),
+  ).toEqual([
+    { text: "ctx 34%", tone: "success" },
+    { text: "$", tone: "warning" },
   ]);
 });
 

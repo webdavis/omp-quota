@@ -1,4 +1,4 @@
-import type { UsageReport } from "@oh-my-pi/pi-ai";
+import type { OmpUsageReport } from "../../src/usage/omp-usage-reader.ts";
 
 type Handler = (event: never, ctx: never) => unknown;
 
@@ -9,7 +9,11 @@ export class OmpSpy {
   readonly events: string[] = [];
   agentKind: "main" | "sub" = "main";
   tokens = 170_000;
-  reports: Pick<UsageReport, "limits" | "metadata">[] = [];
+  reports: OmpUsageReport[] = [];
+  linkSchemes: string[] = [];
+  redrawnReplies: number[] = [];
+  entries: { type: string; message: { role: string; timestamp: number } }[] = [];
+  private replyRenderer: ((block: object) => string | undefined) | undefined;
   private readonly handlers = new Map<string, Handler>();
   private readonly commands = new Map<string, (args: string, ctx: never) => unknown>();
   private readonly pending: (() => unknown)[] = [];
@@ -20,7 +24,14 @@ export class OmpSpy {
     notify: (message: string) => {
       this.notifications.push(message);
     },
-    theme: { fg: (_color: string, text: string) => text },
+    rerenderMessage: (reply: number) => {
+      this.redrawnReplies.push(reply);
+    },
+    theme: {
+      fg: (_color: string, text: string) => text,
+      palette: (_slot: number, text: string) => text,
+      italic: (text: string) => text,
+    },
   };
 
   on = (event: string, handler: Handler): void => {
@@ -31,6 +42,24 @@ export class OmpSpy {
   registerCommand = (name: string, options: { handler: (args: string, ctx: never) => unknown }): void => {
     this.commands.set(name, options.handler);
   };
+
+  registerLinkScheme = (scheme: string): void => {
+    this.linkSchemes.push(scheme);
+  };
+
+  registerAssistantTextRenderer = (renderer: (block: object) => string | undefined): void => {
+    this.replyRenderer = renderer;
+  };
+
+  drawReply(text: string, timestamp = 1): string | undefined {
+    this.entries.push({ type: "message", message: { role: "assistant", timestamp } });
+    return this.replyRenderer?.({
+      message: { timestamp, content: [{ type: "text" }] },
+      contentIndex: 0,
+      text,
+      streaming: false,
+    });
+  }
 
   async emit(event: string, payload: object = {}): Promise<void> {
     await this.handlers.get(event)?.({ type: event, ...payload } as never, this.context() as never);
@@ -48,7 +77,7 @@ export class OmpSpy {
       agent: { kind: this.agentKind, id: "Main", name: "main" },
       model: { provider: "anthropic", contextWindow: 1_000_000 },
       getContextUsage: () => ({ tokens: this.tokens, contextWindow: 1_000_000, percent: this.tokens / 10_000 }),
-      sessionManager: { getSessionId: () => "session-1" },
+      sessionManager: { getSessionId: () => "session-1", getBranch: () => this.entries },
       modelRegistry: {
         getProviderBaseUrl: () => undefined,
         authStorage: {

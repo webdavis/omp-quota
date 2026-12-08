@@ -1,5 +1,5 @@
-import type { UsageLimit, UsageReport } from "@oh-my-pi/pi-ai";
-import type { OmpUsageContext } from "../../src/usage/omp-usage-reader.ts";
+import type { UsageLimit } from "@oh-my-pi/pi-ai";
+import type { OmpUsageContext, OmpUsageReport } from "../../src/usage/omp-usage-reader.ts";
 
 export function aLimit(overrides: Partial<UsageLimit> = {}): UsageLimit {
   return {
@@ -12,9 +12,13 @@ export function aLimit(overrides: Partial<UsageLimit> = {}): UsageLimit {
   };
 }
 
+export function aReport(overrides: Partial<OmpUsageReport> = {}): OmpUsageReport {
+  return { provider: "anthropic", limits: [aLimit()], ...overrides };
+}
+
 export class OmpUsageSpy implements OmpUsageContext {
   messages: object[] = [];
-  reports: Pick<UsageReport, "limits" | "metadata">[] | null = [];
+  reports: OmpUsageReport[] | null = [];
   accounts: { credentialId: number; active: boolean }[] = [];
   model: { provider: string } | undefined = { provider: "anthropic" };
   sessionManager = { getSessionId: () => "session-1" };
@@ -22,8 +26,8 @@ export class OmpUsageSpy implements OmpUsageContext {
     getProviderBaseUrl: (provider) => `https://${provider}.example`,
     authStorage: {
       usage: {
-        reports: async ({ provider, baseUrlResolver }) => {
-          this.messages.push({ reports: { provider, baseUrl: baseUrlResolver(provider) } });
+        reports: async ({ baseUrlResolver, ...limitedTo }) => {
+          this.messages.push({ reports: { limitedTo, baseUrl: baseUrlResolver("anthropic") } });
           return this.reports;
         },
       },
