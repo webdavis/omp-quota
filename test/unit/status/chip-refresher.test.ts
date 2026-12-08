@@ -78,6 +78,17 @@ test("shows the richest chip the status line has room for, whatever the pane's w
   expect(surface.messages.at(-1)).toEqual({ show: [{ text: "no countdown" }] });
 });
 
+test("keeps the chip that fits when the readings refresh", () => {
+  const { sut, pane, room, surface } = makeSUT([new TierEchoPart()]);
+  pane.width = 250;
+  sut.refresh();
+  room.layOut([false, true, true, true, true]);
+
+  sut.refresh();
+
+  expect(surface.messages.at(-1)).toEqual({ show: [{ text: "full" }] });
+});
+
 test("shows the parts' pieces with a dot between parts, in order", () => {
   const { sut, surface } = makeSUT([new StatusPartSpy([{ text: "ctx 34%" }]), new StatusPartSpy([{ text: "7d 45%" }])]);
 
