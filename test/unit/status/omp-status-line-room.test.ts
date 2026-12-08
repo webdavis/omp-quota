@@ -1,0 +1,33 @@
+import { expect, test } from "bun:test";
+import { OmpStatusLineRoom } from "../../../src/status/omp-status-line-room.ts";
+import type { OfferedChips } from "../../../src/status/room.ts";
+import {
+  aPaintContext,
+  aSegment,
+  aStatusLine,
+  StatusLinePaintersFake,
+} from "../../helpers/status-line-painters-fake.ts";
+
+const A_BRANCH = aSegment("omp.status.git", "feat/a-branch-name");
+
+test("reports which offered chips fit beside the other segments once omp has drawn its status line", () => {
+  const { painters, reports, runAfterPaint } = makeSUT({ shown: "7d 33%", chips: ["x".repeat(20), "x".repeat(10)] });
+
+  painters.draw(aStatusLine([A_BRANCH, aSegment("omp.status.status", "7d 33%")]), aPaintContext(30));
+  runAfterPaint();
+
+  expect(reports).toEqual([[false, true]]);
+});
+
+function makeSUT(offered: OfferedChips | undefined) {
+  const painters = new StatusLinePaintersFake();
+  const pending: (() => void)[] = [];
+  const sut = new OmpStatusLineRoom(painters, (task) => pending.push(task));
+  const reports: (readonly boolean[])[] = [];
+  sut.watch(
+    () => offered,
+    (fits) => reports.push(fits),
+  );
+  const runAfterPaint = () => pending.splice(0).forEach((task) => task());
+  return { painters, reports, runAfterPaint };
+}
