@@ -32,7 +32,7 @@ test("attaches the report under the latest reply, each piece painted, its button
 
 test("prints the report as a notice when there is no reply to attach it to", () => {
   const { sut, replies, plain } = makeSUT();
-  replies.attachment = "nowhere";
+  replies.seenAtTheBottom = false;
 
   sut.print(A_REPORT);
 
@@ -61,7 +61,7 @@ test("leaves a link from another extension, or one the last report did not draw,
 
 test("also prints the report as a notice when later entries follow the reply it is attached to", () => {
   const { sut, replies, plain } = makeSUT();
-  replies.attachment = "above later entries";
+  replies.seenAtTheBottom = false;
 
   sut.print(A_REPORT);
 
