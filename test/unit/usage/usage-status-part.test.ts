@@ -20,7 +20,7 @@ test("shows a long window past its show point as its id and percent", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([
-    { text: "7d ██░░░ 45%" },
+    { text: "7d ██░░░ 45%", tone: "success" },
   ]);
 });
 
@@ -40,7 +40,7 @@ test("labels a window that has a tier with the tier's name", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]) }))).toEqual([
-    { text: "Fable ███░░ 62%" },
+    { text: "Fable ███░░ 62%", tone: "success" },
   ]);
 });
 
@@ -54,7 +54,7 @@ test("cuts a tier's name to its first letter on a pane too narrow for names", ()
         usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]),
       }),
     ),
-  ).toEqual([{ text: "F 62%" }]);
+  ).toEqual([{ text: "F 62%", tone: "success" }]);
 });
 
 test("shows one countdown after windows that share a reset", () => {
@@ -70,10 +70,10 @@ test("shows one countdown after windows that share a reset", () => {
       }),
     ),
   ).toEqual([
-    { text: "7d ██░░░ 45%" },
+    { text: "7d ██░░░ 45%", tone: "success" },
     { text: "↓12%", tone: "dim" },
     { text: "·", tone: "dim" },
-    { text: "Fable ███░░ 62%" },
+    { text: "Fable ███░░ 62%", tone: "success" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
 });
@@ -86,10 +86,10 @@ test("shows each countdown for windows with different resets", () => {
       aSnapshot({ usage: aUsage([aShortWindow({ resetsAt: 2 * AN_HOUR }), aLongWindow({ resetsAt: 3 * A_DAY })]) }),
     ),
   ).toEqual([
-    { text: "5h ███░░ 60%" },
+    { text: "5h ███░░ 60%", tone: "success" },
     { text: "\uf1da 2h", tone: "dim" },
     { text: "·", tone: "dim" },
-    { text: "7d ██░░░ 45%" },
+    { text: "7d ██░░░ 45%", tone: "success" },
     { text: "↓12%", tone: "dim" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
@@ -102,7 +102,7 @@ test("drops the countdown on a pane too narrow for it", () => {
     sut.render(
       aSnapshot({ columns: TOO_NARROW_FOR_COUNTDOWNS, usage: aUsage([aLongWindow({ resetsAt: 3 * A_DAY })]) }),
     ),
-  ).toEqual([{ text: "7d 45%" }]);
+  ).toEqual([{ text: "7d 45%", tone: "success" }]);
 });
 
 test("says nothing on a pane too narrow for usage", () => {
@@ -124,7 +124,11 @@ test("keeps the two windows nearest their limit when three show", () => {
         ]),
       }),
     ),
-  ).toEqual([{ text: "a ███░░ 70%" }, { text: "·", tone: "dim" }, { text: "c ██░░░ 50%" }]);
+  ).toEqual([
+    { text: "a ███░░ 70%", tone: "success" },
+    { text: "·", tone: "dim" },
+    { text: "c ██░░░ 50%", tone: "success" },
+  ]);
 });
 
 test("dims a stale reading", () => {
@@ -153,7 +157,10 @@ test("names the plan of the account in use before its figures", () => {
   const sut = makeSUT();
   const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
 
-  expect(sut.render(aSnapshot({ usage }))).toEqual([{ text: "Max 20x", tone: "dim" }, { text: "7d ██░░░ 45%" }]);
+  expect(sut.render(aSnapshot({ usage }))).toEqual([
+    { text: "Max 20x", tone: "dim" },
+    { text: "7d ██░░░ 45%", tone: "success" },
+  ]);
 });
 
 test("says nothing of the plan while no window shows", () => {
@@ -170,7 +177,9 @@ test("leaves the plan out on a pane too narrow for tier names", () => {
   const sut = makeSUT();
   const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
 
-  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage }))).toEqual([{ text: "7d 45%" }]);
+  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage }))).toEqual([
+    { text: "7d 45%", tone: "success" },
+  ]);
 });
 
 test("adds the user part of the account's email on a pane with room for it", () => {
@@ -179,7 +188,7 @@ test("adds the user part of the account's email on a pane with room for it", () 
 
   expect(sut.render(aSnapshot({ columns: ROOM_FOR_THE_EMAIL, usage: { readAt: 0, accounts: [account] } }))).toEqual([
     { text: "Max 20x owner", tone: "dim" },
-    { text: "Fable ██░░░ 45%" },
+    { text: "Fable ██░░░ 45%", tone: "success" },
   ]);
 });
 
@@ -198,14 +207,18 @@ test("separates the windows with a dim dot, so each window reads as a group", ()
         usage: aUsage([aLongWindow({ id: "a", usedFraction: 0.7 }), aLongWindow({ id: "b", usedFraction: 0.5 })]),
       }),
     ),
-  ).toEqual([{ text: "a ███░░ 70%" }, { text: "·", tone: "dim" }, { text: "b ██░░░ 50%" }]);
+  ).toEqual([
+    { text: "a ███░░ 70%", tone: "success" },
+    { text: "·", tone: "dim" },
+    { text: "b ██░░░ 50%", tone: "success" },
+  ]);
 });
 
 test("draws a bar of five cells between the name and the percent", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([
-    { text: "7d ██░░░ 45%" },
+    { text: "7d ██░░░ 45%", tone: "success" },
   ]);
 });
 
@@ -214,7 +227,7 @@ test("leaves the bar out on a pane too narrow for names", () => {
 
   expect(
     sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) })),
-  ).toEqual([{ text: "7d 45%" }]);
+  ).toEqual([{ text: "7d 45%", tone: "success" }]);
 });
 
 test("shows how far a window is ahead of an even pace, after its percent", () => {
@@ -222,7 +235,7 @@ test("shows how far a window is ahead of an even pace, after its percent", () =>
   const window = aLongWindow({ usedFraction: 0.7, resetsAt: 3.5 * A_DAY });
 
   expect(sut.render(aSnapshot({ usage: aUsage([window]) }))).toEqual([
-    { text: "7d ███░░ 70%" },
+    { text: "7d ███░░ 70%", tone: "success" },
     { text: "↑20%", tone: "warning" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
@@ -233,7 +246,7 @@ test("leaves the pace out on a pane too narrow for names", () => {
   const window = aLongWindow({ usedFraction: 0.7, resetsAt: 3.5 * A_DAY });
 
   expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([window]) }))).toEqual([
-    { text: "7d 70%" },
+    { text: "7d 70%", tone: "success" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);
 });

@@ -9,10 +9,7 @@ import { windowNameOf } from "./window-name.ts";
 export function windowRowOf(window: UsageWindow, now: number, style: ReportStyle): ReportRow {
   const percent = Math.round(window.usedFraction * 100);
   const tone = toneOf(percent, style.points);
-  const used = {
-    text: `${usageBarOf(window.usedFraction)} ${String(percent).padStart(3)}% used`,
-    ...(tone ? { tone } : {}),
-  };
+  const used = { text: `${usageBarOf(window.usedFraction)} ${String(percent).padStart(3)}% used`, tone };
   if (window.resetsAt === undefined) return { key: windowNameOf(window), value: [used] };
   const reset = { text: `   ${resetTextOf(window.resetsAt, now, style.timeZone)}` };
   return { key: windowNameOf(window), value: [used, reset] };

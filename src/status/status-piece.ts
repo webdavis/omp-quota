@@ -1,4 +1,4 @@
-export type Tone = "dim" | "warning" | "error" | "accent";
+export type Tone = "dim" | "success" | "warning" | "error" | "accent";
 
 export interface StatusPiece {
   text: string;

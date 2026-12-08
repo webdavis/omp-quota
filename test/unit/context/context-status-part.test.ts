@@ -7,7 +7,7 @@ test("says the share of the ceiling", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: 50 }) }))).toEqual([
-    { text: "ctx 34%" },
+    { text: "ctx 34%", tone: "success" },
   ]);
 });
 
@@ -15,7 +15,7 @@ test("says the share of the window when there is no ceiling", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ context: aContext({ percentOfWindow: 17, ceilingPercentOfWindow: "off" }) }))).toEqual([
-    { text: "ctx 17%" },
+    { text: "ctx 17%", tone: "success" },
   ]);
 });
 
@@ -37,7 +37,7 @@ test("marks the double price past the long-context threshold", () => {
   const sut = makeSUT();
 
   expect(sut.render(aSnapshot({ context: aContext({ tokens: 200_001, longContextThreshold: 200_000 }) }))).toEqual([
-    { text: "ctx 34% 2×" },
+    { text: "ctx 34% 2×", tone: "success" },
   ]);
 });
 

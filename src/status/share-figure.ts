@@ -8,11 +8,11 @@ export interface SharePoints {
 export function shareFigureOf(share: number, points: SharePoints): StatusPiece {
   const percent = Math.round(share);
   const tone = toneOf(percent, points);
-  return { text: tone === "error" ? `${percent}%!` : `${percent}%`, ...(tone ? { tone } : {}) };
+  return { text: tone === "error" ? `${percent}%!` : `${percent}%`, tone };
 }
 
-export function toneOf(percent: number, points: SharePoints): Tone | undefined {
+export function toneOf(percent: number, points: SharePoints): Tone {
   if (percent >= points.alertAt) return "error";
   if (percent >= points.warnAt) return "warning";
-  return undefined;
+  return "success";
 }
