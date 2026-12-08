@@ -14,7 +14,7 @@ export interface SessionEntry {
 
 interface ReplyContext {
   ui: { rerenderMessage(reply: number): void };
-  sessionManager: { getLeafEntry(): SessionEntry | undefined };
+  sessionManager: { getBranch(): SessionEntry[] };
 }
 
 export class OmpReplies implements Replies {
@@ -28,7 +28,7 @@ export class OmpReplies implements Replies {
     if (this.latestReply === undefined || !context) return "nowhere";
     this.attached = { reply: this.latestReply, markdown };
     context.ui.rerenderMessage(this.latestReply);
-    const last = context.sessionManager.getLeafEntry()?.message;
+    const last = context.sessionManager.getBranch().at(-1)?.message;
     return last?.role === "assistant" && last.timestamp === this.latestReply
       ? "under the last entry"
       : "above later entries";
