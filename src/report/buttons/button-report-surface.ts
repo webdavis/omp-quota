@@ -13,6 +13,6 @@ export class ButtonReportSurface implements ReportSurface {
   ) {}
 
   print(lines: ReportPiece[][]): void {
-    this.replies.attach(replyMarkdownOf(lines, this.paint).markdown);
+    if (!this.replies.attach(replyMarkdownOf(lines, this.paint).markdown)) this.plain.print(lines);
   }
 }
