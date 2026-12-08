@@ -52,3 +52,13 @@ test("leaves a reply alone while it is still being written", () => {
 
   expect(sut.drawn(aBlock({ streaming: true }))).toBeUndefined();
 });
+
+test("draws under the last text of a reply only", () => {
+  const { sut } = makeSUT();
+  const message = { timestamp: 7, content: [{ type: "text" }, { type: "toolCall" }, { type: "text" }] };
+  sut.drawn(aBlock({ message }));
+  sut.attach("rows");
+
+  expect(sut.drawn(aBlock({ message, contentIndex: 0 }))).toBeUndefined();
+  expect(sut.drawn(aBlock({ message, contentIndex: 2 }))).toContain("rows");
+});
