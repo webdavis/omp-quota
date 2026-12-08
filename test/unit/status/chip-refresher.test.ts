@@ -41,6 +41,15 @@ test("hands each part the time and the readings, once for each width tier, riche
   );
 });
 
+test("shows the chip of the width tier the pane's width picks until the status line is laid out", () => {
+  const { sut, pane, surface } = makeSUT([new TierEchoPart()]);
+  pane.width = 150;
+
+  sut.refresh();
+
+  expect(surface.messages).toEqual([{ show: [{ text: "short names" }] }]);
+});
+
 test("offers the status line the chip shown and the chip of every width tier, richest first", () => {
   const { sut, pane, room } = makeSUT([new TierEchoPart(), new StatusPartSpy([{ text: "ctx 34%" }])]);
   pane.width = 150;
