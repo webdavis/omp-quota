@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { ChipRefresher } from "../../../src/status/chip-refresher.ts";
 import type { StatusPart } from "../../../src/status/status-part.ts";
+import { TIERS_RICHEST_FIRST, type WidthTier } from "../../../src/status/width-tier.ts";
 import { aContext, aLongWindow, aUsage } from "../../helpers/a-snapshot.ts";
 import { ClockStub } from "../../helpers/clock-stub.ts";
 import { PaneStub } from "../../helpers/pane-stub.ts";
@@ -35,7 +36,7 @@ test("hands each part the time and the readings, once for each width tier, riche
     waits: [{ kind: "approval" as const, since: 1 }],
   };
   expect(part.messages).toEqual(
-    (["with email", "full", "short names", "no countdown", "no usage"] as const).map((tier) => ({
+    TIERS_RICHEST_FIRST.map((tier) => ({
       render: { ...readingsAt9, tier },
     })),
   );
@@ -58,13 +59,7 @@ test("offers the status line the chip shown and the chip of every width tier, ri
 
   expect(room.offeredChips()).toEqual({
     shown: "short names · ctx 34%",
-    chips: [
-      "with email · ctx 34%",
-      "full · ctx 34%",
-      "short names · ctx 34%",
-      "no countdown · ctx 34%",
-      "no usage · ctx 34%",
-    ],
+    chips: TIERS_RICHEST_FIRST.map((tier) => `${tier} · ctx 34%`),
   });
 });
 
@@ -73,7 +68,7 @@ test("shows the richest chip the status line has room for, whatever the pane's w
   pane.width = 250;
   sut.refresh();
 
-  room.layOut([false, false, false, true, true]);
+  room.layOut(roomFor("no countdown"));
 
   expect(surface.messages.at(-1)).toEqual({ show: [{ text: "no countdown" }] });
 });
@@ -82,7 +77,7 @@ test("keeps the chip that fits when the readings refresh", () => {
   const { sut, pane, room, surface } = makeSUT([new TierEchoPart()]);
   pane.width = 250;
   sut.refresh();
-  room.layOut([false, true, true, true, true]);
+  room.layOut(roomFor("full"));
 
   sut.refresh();
 
@@ -93,7 +88,7 @@ test("shows the shortest chip when the status line has room for none", () => {
   const { sut, room, surface } = makeSUT([new TierEchoPart()]);
   sut.refresh();
 
-  room.layOut([false, false, false, false, false]);
+  room.layOut(TIERS_RICHEST_FIRST.map(() => false));
 
   expect(surface.messages.at(-1)).toEqual({ show: [{ text: "no usage" }] });
 });
@@ -151,4 +146,8 @@ function makeSUT(parts: StatusPart[] = [new StatusPartSpy()]) {
   ] as const)
     trackForMemoryLeaks(instance, name);
   return { sut, readings, clock, pane, surface, room, parts };
+}
+
+function roomFor(richest: WidthTier): boolean[] {
+  return TIERS_RICHEST_FIRST.map((_, index) => index >= TIERS_RICHEST_FIRST.indexOf(richest));
 }
