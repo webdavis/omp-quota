@@ -15,6 +15,7 @@ export class ContextStatusPart implements StatusPart {
         ? context.percentOfWindow
         : (context.percentOfWindow / context.ceilingPercentOfWindow) * 100;
     const figure = shareFigureOf(share, this.points);
-    return [{ ...figure, text: `ctx ${figure.text}${isPricedHigher(context) ? " 2×" : ""}` }];
+    const used = { ...figure, text: `ctx ${figure.text}` };
+    return isPricedHigher(context) ? [used, { text: "$", tone: "warning" }] : [used];
   }
 }

@@ -33,14 +33,17 @@ test("says n/a when the agent on screen has no reading", () => {
   expect(sut.render(aSnapshot())).toEqual([{ text: "ctx n/a", tone: "dim" }]);
 });
 
-test("marks the double price past the long-context threshold", () => {
+test("marks the context with a dollar sign in the warning tone once the next request is priced higher", () => {
   const sut = makeSUT();
 
   expect(
     sut.render(
       aSnapshot({ context: aContext({ tokens: 200_001, longContext: { inputThreshold: 200_000, inclusive: false } }) }),
     ),
-  ).toEqual([{ text: "ctx 34% 2×", tone: "success" }]);
+  ).toEqual([
+    { text: "ctx 34%", tone: "success" },
+    { text: "$", tone: "warning" },
+  ]);
 });
 
 test("takes the tone of its share", () => {
