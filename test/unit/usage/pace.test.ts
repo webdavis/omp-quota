@@ -17,3 +17,9 @@ test("uses the error tone when a window is 25 points or more ahead", () => {
 
   expect(paceOf(window, NOW)).toEqual({ text: "\u219130%", tone: "error" });
 });
+
+test("says how many points a window is behind an even burn, dim", () => {
+  const window = aLongWindow({ usedFraction: 0.3, resetsAt: HALF_WAY });
+
+  expect(paceOf(window, NOW)).toEqual({ text: "\u219320%", tone: "dim" });
+});
