@@ -27,10 +27,10 @@ test("says the token count when the ceiling cannot be read", () => {
   ).toEqual([{ text: "ctx 250K" }]);
 });
 
-test("says a dash when the agent on screen has no reading", () => {
+test("says n/a when the agent on screen has no reading", () => {
   const sut = makeSUT();
 
-  expect(sut.render(aSnapshot())).toEqual([{ text: "ctx –", tone: "dim" }]);
+  expect(sut.render(aSnapshot())).toEqual([{ text: "ctx n/a", tone: "dim" }]);
 });
 
 test("marks the double price past the long-context threshold", () => {
