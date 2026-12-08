@@ -1,8 +1,9 @@
 import type { ReportButton } from "../report-piece.ts";
+import { LINK_SCHEME } from "./reply-markdown.ts";
 
-const PLACE = /\/(\d+)$/;
+const OUR_LINK = new RegExp(`^${LINK_SCHEME}:(?:copy|open)/(\\d+)$`);
 
 export function buttonOfLink(url: string, buttons: readonly ReportButton[]): ReportButton | undefined {
-  const [, place] = PLACE.exec(url) ?? [];
-  return buttons[Number(place)];
+  const [, place] = OUR_LINK.exec(url) ?? [];
+  return place === undefined ? undefined : buttons[Number(place)];
 }

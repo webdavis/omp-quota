@@ -49,6 +49,16 @@ test("copies what a copy button in the last report holds, and opens what an open
   expect(actions.messages).toEqual([{ copy: "owner@example.com" }, { open: "https://example.com/usage" }]);
 });
 
+test("leaves a link from another extension, or one the last report did not draw, to others", () => {
+  const { sut, actions } = makeSUT();
+  sut.print(A_REPORT);
+
+  sut.activate("omp-env:copy/0");
+  sut.activate("omp-quota:copy/9");
+
+  expect(actions.messages).toEqual([]);
+});
+
 function makeSUT() {
   const plain = new ReportSurfaceSpy();
   const replies = new RepliesSpy();
