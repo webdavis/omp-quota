@@ -16,6 +16,7 @@ import { OmpReportSurface } from "./report/omp-report-surface.ts";
 import { QuotaReport } from "./report/quota-report.ts";
 import type { ButtonActions } from "./report/buttons/button-actions.ts";
 import { ButtonReportSurface } from "./report/buttons/button-report-surface.ts";
+import { OmpButtonActions } from "./report/buttons/omp-button-actions.ts";
 import { OmpReplies } from "./report/buttons/omp-replies.ts";
 import { LINK_SCHEME } from "./report/buttons/report-links.ts";
 import { paintedWith } from "./status/painted-piece.ts";
@@ -100,7 +101,7 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
       ceilingPercentOf: new OmpCompactionCeiling(getSessionCompactionBoundaries, omp.pi.settings).percentOf,
       agent: new OmpAgentSessions(() => AgentRegistry.global(), isLocalAgentSession).sessionOf,
       statusLineRoom: new OmpStatusLineRoom(painters),
-      buttonActions: { copy: (text) => void copyToClipboard(text), open: openPath },
+      buttonActions: new OmpButtonActions(copyToClipboard, openPath),
     },
     new OmpTerminalWidth(activeTerminalDriver, process.stdout),
   );
