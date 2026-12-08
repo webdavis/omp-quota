@@ -44,3 +44,11 @@ test("leaves an older reply as it was", () => {
 
   expect(sut.drawn(aBlock({ message: { timestamp: 3, content: [{ type: "text" }] } }))).toBeUndefined();
 });
+
+test("leaves a reply alone while it is still being written", () => {
+  const { sut } = makeSUT();
+  sut.drawn(aBlock());
+  sut.attach("rows");
+
+  expect(sut.drawn(aBlock({ streaming: true }))).toBeUndefined();
+});

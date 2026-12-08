@@ -27,7 +27,7 @@ export class OmpReplies implements Replies {
 
   drawn(block: ReplyBlock): string | undefined {
     this.latestReply = block.message.timestamp;
-    if (this.attached?.reply !== block.message.timestamp) return undefined;
+    if (block.streaming || this.attached?.reply !== block.message.timestamp) return undefined;
     return `${block.text}\n\n---\n\n${this.attached.markdown}`;
   }
 }
