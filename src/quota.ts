@@ -17,7 +17,7 @@ import { QuotaReport } from "./report/quota-report.ts";
 import type { ButtonActions } from "./report/buttons/button-actions.ts";
 import { ButtonReportSurface } from "./report/buttons/button-report-surface.ts";
 import { OmpReplies } from "./report/buttons/omp-replies.ts";
-import { LINK_SCHEME } from "./report/buttons/reply-markdown.ts";
+import { LINK_SCHEME } from "./report/buttons/report-links.ts";
 import { paintedWith } from "./status/painted-piece.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { SystemClock } from "./readings/system-clock.ts";
