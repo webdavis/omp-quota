@@ -75,6 +75,20 @@ test("takes the long-context threshold of a dated price card once it has started
   expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 400_000, inclusive: false });
 });
 
+test("keeps the model's own long-context threshold until its first dated price card starts", () => {
+  const { sut, omp, clock } = makeSUT();
+  clock.time = 500;
+  omp.mainSource = aSource(170_000, {
+    ...A_MODEL,
+    cost: {
+      longContext: { inputThreshold: 200_000 },
+      timeBased: { effectiveRates: [{ effectiveFrom: 1_000, longContext: { inputThreshold: 400_000 } }] },
+    },
+  });
+
+  expect(sut.read(undefined)?.longContext).toEqual({ inputThreshold: 200_000, inclusive: false });
+});
+
 test("reads the size of the model's window", () => {
   const { sut } = makeSUT();
 

@@ -15,6 +15,6 @@ export interface ModelPrices extends PriceCard {
   timeBased?: { effectiveRates?: readonly DatedPriceCard[] };
 }
 
-export function priceCardInForce(prices: ModelPrices, _now: number): PriceCard {
-  return prices.timeBased?.effectiveRates?.[0] ?? prices;
+export function priceCardInForce(prices: ModelPrices, now: number): PriceCard {
+  return prices.timeBased?.effectiveRates?.find((card) => card.effectiveFrom <= now) ?? prices;
 }
