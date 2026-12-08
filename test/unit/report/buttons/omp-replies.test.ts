@@ -29,3 +29,10 @@ function makeSUT() {
   trackForMemoryLeaks(sut, "OmpReplies");
   return { sut, redrawn };
 }
+
+test("attaches nothing before any reply was drawn", () => {
+  const { sut, redrawn } = makeSUT();
+
+  expect(sut.attach("rows")).toBe(false);
+  expect(redrawn).toEqual([]);
+});

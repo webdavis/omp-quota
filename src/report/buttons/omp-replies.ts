@@ -12,14 +12,16 @@ interface RedrawingUI {
 }
 
 export class OmpReplies implements Replies {
-  private latestReply = 0;
+  private latestReply: number | undefined;
   private attached: string | undefined;
 
   constructor(private readonly currentUI: () => RedrawingUI | undefined) {}
 
   attach(markdown: string): boolean {
+    const ui = this.currentUI();
+    if (this.latestReply === undefined || !ui) return false;
     this.attached = markdown;
-    this.currentUI()?.rerenderMessage(this.latestReply);
+    ui.rerenderMessage(this.latestReply);
     return true;
   }
 
