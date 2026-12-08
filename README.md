@@ -3,7 +3,7 @@
 This [omp](https://github.com/can1357/oh-my-pi) extension shows one status with three parts. The parts are what the session waits on, how full the context is, and how much of your subscription you have used.
 
 ```text
-? 3m · ctx 34% · 7d 45% · Fable 62%  3d
+? 3m · ctx 34% · 7d 45% · Fable 62% ↺ 3d
 ```
 
 ## Install
@@ -28,7 +28,7 @@ There is nothing to do. The status shows for the main agent in omp's interactive
 | Usage     | `Max 20x`     | The plan of the account this session uses, as omp reports it                 |
 | Usage     | `Max 20x you` | The plan, then the name before the `@` of that account's email               |
 | Usage     | `7d 45%`      | 45% of your 7-day window is used. A tier's window shows its name, as `Fable` |
-| Usage     | ` 3d`        | The windows before it reset in 3 days                                        |
+| Usage     | `↺ 3d`        | The windows before it reset in 3 days                                        |
 
 - With compaction off, `ctx` is the share of the model's whole window. When omp's compaction setting cannot be read, it is the token count, as in `ctx 250K`.
 - While a subagent is on screen, `ctx` is that subagent's.
@@ -92,7 +92,7 @@ A change applies once you restart omp. A value that is not a number from 0 to 10
 - It reads omp's compaction ceiling, its usage reports and its agent list from outside omp's extension interface. If an omp update changes one, that part falls back and the extension warns once. A weekly CI job checks them against the newest omp.
 - With several accounts logged in to one provider, usage shows once the session's first request has picked one.
 - A subagent that runs in a worker thread shows `ctx –`.
-- The reset icon needs a Nerd Font.
+- The reset icon is a Nerd Font glyph, so it needs a Nerd Font. This page shows it as `↺`, because GitHub cannot draw it.
 
 ## Develop
 
