@@ -32,7 +32,7 @@ test("attaches the report under the latest reply, each piece painted, its button
 
 test("prints the report as a notice when there is no reply to attach it to", () => {
   const { sut, replies, plain } = makeSUT();
-  replies.hasAReply = false;
+  replies.attachment = "nowhere";
 
   sut.print(A_REPORT);
 

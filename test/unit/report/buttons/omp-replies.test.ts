@@ -8,7 +8,7 @@ test("draws what was attached under the latest reply, and redraws that reply", (
 
   const attached = sut.attach("[claude:](omp-quota:open/0)");
 
-  expect(attached).toBe(true);
+  expect(attached).toBe("under the last entry");
   expect(redrawn).toEqual([7]);
   expect(sut.drawn(aBlock())).toBe("Done.\n\n---\n\n[claude:](omp-quota:open/0)");
 });
@@ -33,7 +33,7 @@ function makeSUT() {
 test("attaches nothing before any reply was drawn", () => {
   const { sut, redrawn } = makeSUT();
 
-  expect(sut.attach("rows")).toBe(false);
+  expect(sut.attach("rows")).toBe("nowhere");
   expect(redrawn).toEqual([]);
 });
 

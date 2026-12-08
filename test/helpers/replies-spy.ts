@@ -1,11 +1,11 @@
-import type { Replies } from "../../src/report/buttons/replies.ts";
+import type { Attachment, Replies } from "../../src/report/buttons/replies.ts";
 
 export class RepliesSpy implements Replies {
   messages: { attach: string }[] = [];
-  hasAReply = true;
+  attachment: Attachment = "under the last entry";
 
-  attach(markdown: string): boolean {
+  attach(markdown: string): Attachment {
     this.messages.push({ attach: markdown });
-    return this.hasAReply;
+    return this.attachment;
   }
 }
