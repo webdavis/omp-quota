@@ -1,9 +1,10 @@
 import type { ContextReading, UsageReading, Wait } from "../readings/reading.ts";
 import type { StatusPiece } from "./status-piece.ts";
+import type { WidthTier } from "./width-tier.ts";
 
 export interface Snapshot {
   now: number;
-  columns: number;
+  tier: WidthTier;
   context?: ContextReading;
   usage?: UsageReading;
   waits: Wait[];

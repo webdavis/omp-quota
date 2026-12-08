@@ -4,6 +4,7 @@ import type { Pane } from "./pane.ts";
 import type { StatusPart } from "./status-part.ts";
 import type { StatusPiece } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
+import { widthTierOf } from "./width-tier.ts";
 
 const SEPARATOR: StatusPiece = { text: "·", tone: "dim" };
 
@@ -19,7 +20,7 @@ export class ChipRefresher {
   refresh(): void {
     const snapshot = {
       now: this.clock.now(),
-      columns: this.pane.columns(),
+      tier: widthTierOf(this.pane.columns()),
       context: this.readings.context(),
       usage: this.readings.usage(),
       waits: this.readings.waits(),

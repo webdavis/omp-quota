@@ -1,12 +1,6 @@
 import { expect, test } from "bun:test";
 import { UsageStatusPart } from "../../../src/usage/usage-status-part.ts";
 import { aLongWindow, anAccount, aShortWindow, aSnapshot, aUsage } from "../../helpers/a-snapshot.ts";
-import {
-  ROOM_FOR_THE_EMAIL,
-  TOO_NARROW_FOR_COUNTDOWNS,
-  TOO_NARROW_FOR_TIER_NAMES,
-  TOO_NARROW_FOR_USAGE,
-} from "../../helpers/pane-widths.ts";
 import { trackForMemoryLeaks } from "../../helpers/track-for-memory-leaks.ts";
 import { A_DAY, AN_HOUR, THE_STALE_AGE } from "../../helpers/usage-times.ts";
 
@@ -50,7 +44,7 @@ test("cuts a tier's name to its first letter on a pane too narrow for names", ()
   expect(
     sut.render(
       aSnapshot({
-        columns: TOO_NARROW_FOR_TIER_NAMES,
+        tier: "short names",
         usage: aUsage([aLongWindow({ tier: "fable", usedFraction: 0.62 })]),
       }),
     ),
@@ -99,16 +93,14 @@ test("drops the countdown on a pane too narrow for it", () => {
   const sut = makeSUT();
 
   expect(
-    sut.render(
-      aSnapshot({ columns: TOO_NARROW_FOR_COUNTDOWNS, usage: aUsage([aLongWindow({ resetsAt: 3 * A_DAY })]) }),
-    ),
+    sut.render(aSnapshot({ tier: "no countdown", usage: aUsage([aLongWindow({ resetsAt: 3 * A_DAY })]) })),
   ).toEqual([{ text: "7d 45%", tone: "success" }]);
 });
 
 test("says nothing on a pane too narrow for usage", () => {
   const sut = makeSUT();
 
-  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_USAGE, usage: aUsage([aLongWindow()]) }))).toEqual([]);
+  expect(sut.render(aSnapshot({ tier: "no usage", usage: aUsage([aLongWindow()]) }))).toEqual([]);
 });
 
 test("keeps the two windows nearest their limit when three show", () => {
@@ -177,16 +169,14 @@ test("leaves the plan out on a pane too narrow for tier names", () => {
   const sut = makeSUT();
   const usage = { readAt: 0, accounts: [anAccount({ plan: "Max 20x", windows: [aLongWindow()] })] };
 
-  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage }))).toEqual([
-    { text: "7d 45%", tone: "success" },
-  ]);
+  expect(sut.render(aSnapshot({ tier: "short names", usage }))).toEqual([{ text: "7d 45%", tone: "success" }]);
 });
 
 test("adds the user part of the account's email on a pane with room for it", () => {
   const sut = makeSUT();
   const account = anAccount({ plan: "Max 20x", email: "owner@example.com", windows: [aLongWindow({ tier: "fable" })] });
 
-  expect(sut.render(aSnapshot({ columns: ROOM_FOR_THE_EMAIL, usage: { readAt: 0, accounts: [account] } }))).toEqual([
+  expect(sut.render(aSnapshot({ tier: "with email", usage: { readAt: 0, accounts: [account] } }))).toEqual([
     { text: "Max 20x owner", tone: "dim" },
     { text: "Fable ██░░░ 45%", tone: "success" },
   ]);
@@ -225,9 +215,9 @@ test("draws a bar of five cells between the name and the percent", () => {
 test("leaves the bar out on a pane too narrow for names", () => {
   const sut = makeSUT();
 
-  expect(
-    sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) })),
-  ).toEqual([{ text: "7d 45%", tone: "success" }]);
+  expect(sut.render(aSnapshot({ tier: "short names", usage: aUsage([aLongWindow({ usedFraction: 0.45 })]) }))).toEqual([
+    { text: "7d 45%", tone: "success" },
+  ]);
 });
 
 test("shows how far a window is ahead of an even pace, after its percent", () => {
@@ -245,7 +235,7 @@ test("leaves the pace out on a pane too narrow for names", () => {
   const sut = makeSUT();
   const window = aLongWindow({ usedFraction: 0.7, resetsAt: 3.5 * A_DAY });
 
-  expect(sut.render(aSnapshot({ columns: TOO_NARROW_FOR_TIER_NAMES, usage: aUsage([window]) }))).toEqual([
+  expect(sut.render(aSnapshot({ tier: "short names", usage: aUsage([window]) }))).toEqual([
     { text: "7d 70%", tone: "success" },
     { text: "\uf1da 3d", tone: "dim" },
   ]);

@@ -3,7 +3,7 @@ import type { Snapshot } from "../status/status-part.ts";
 import { type SharePoints, shareFigureOf } from "../status/share-figure.ts";
 import type { StatusPart } from "../status/status-part.ts";
 import type { StatusPiece } from "../status/status-piece.ts";
-import { hasRoomForNames, type WidthTier, widthTierOf } from "../status/width-tier.ts";
+import { hasRoomForNames, type WidthTier } from "../status/width-tier.ts";
 import { usageBarOf } from "../report/usage-bar.ts";
 import { accountLabelOf } from "./account-label.ts";
 import { countdownTo } from "./countdown.ts";
@@ -26,8 +26,7 @@ export class UsageStatusPart implements StatusPart {
     private readonly showAt: ShowPoints,
   ) {}
 
-  render({ usage, now, columns }: Snapshot): StatusPiece[] {
-    const tier = widthTierOf(columns);
+  render({ usage, now, tier }: Snapshot): StatusPiece[] {
     const account = usage?.accounts.find(({ inUse }) => inUse);
     if (!usage || !account || tier === "no usage") return [];
     const stale = isStale(now, usage.readAt);

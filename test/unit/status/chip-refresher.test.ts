@@ -14,7 +14,7 @@ test("init does not message its collaborators", () => {
   expect([surface.messages, parts[0].messages]).toEqual([[], []]);
 });
 
-test("hands each part the time, the width and the readings", () => {
+test("hands each part the time, the width tier and the readings", () => {
   const { sut, readings, clock, pane, parts } = makeSUT();
   clock.time = 9;
   pane.width = 120;
@@ -28,7 +28,7 @@ test("hands each part the time, the width and the readings", () => {
     {
       render: {
         now: 9,
-        columns: 120,
+        tier: "no countdown",
         context: aContext(),
         usage: aUsage([aLongWindow()]),
         waits: [{ kind: "approval", since: 1 }],
