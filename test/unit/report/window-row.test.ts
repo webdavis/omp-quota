@@ -8,7 +8,7 @@ const NOW = Date.UTC(2026, 11, 9);
 test("names the window, draws the bar and says the percent used", () => {
   expect(windowRowOf(aLongWindow({ usedFraction: 0.139 }), NOW, aStyle())).toEqual({
     key: "this-week",
-    value: [{ text: "█░░░░░░░░░  14% used" }],
+    value: [{ text: "█░░░░░░░░░  14% used", tone: "success" }],
   });
 });
 

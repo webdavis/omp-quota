@@ -1,10 +1,9 @@
 import type { ContextReading, UsageAccount, UsageReading, UsageWindow } from "../../src/readings/reading.ts";
 import type { Snapshot } from "../../src/status/status-part.ts";
-import { A_WIDE_PANE } from "./pane-widths.ts";
 import { A_DAY, AN_HOUR } from "./usage-times.ts";
 
 export function aSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
-  return { now: 0, columns: A_WIDE_PANE, waits: [], ...overrides };
+  return { now: 0, tier: "full", waits: [], ...overrides };
 }
 
 export function aContext(overrides: Partial<ContextReading> = {}): ContextReading {

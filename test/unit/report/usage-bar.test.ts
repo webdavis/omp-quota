@@ -8,3 +8,7 @@ test("fills one cell of ten for each full tenth used", () => {
 test("stays full when more than the limit is used", () => {
   expect(usageBarOf(1.2)).toBe("██████████");
 });
+
+test("draws a bar of the number of cells it is given", () => {
+  expect(usageBarOf(0.45, 5)).toBe("██░░░");
+});

@@ -8,7 +8,10 @@ import { ContextStatusPart } from "./context/context-status-part.ts";
 import { OmpPluginSettingsStore } from "./settings/omp-plugin-settings-store.ts";
 import { OmpSettings } from "./settings/omp-settings.ts";
 import { OmpStatusSurface } from "./status/omp-status-surface.ts";
+import { OmpTerminalWidth } from "./status/omp-terminal-width.ts";
 import { ProcessPane } from "./status/process-pane.ts";
+import type { Room } from "./status/room.ts";
+import { OmpStatusLineRoom } from "./status/omp-status-line-room.ts";
 import { OmpReportSurface } from "./report/omp-report-surface.ts";
 import { QuotaReport } from "./report/quota-report.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
@@ -22,6 +25,7 @@ type Omp = Pick<ExtensionAPI, "on" | "registerCommand">;
 export interface OmpInternals {
   ceilingPercentOf(model: ContextModel): number | null;
   agent(agentId: string): ContextSource | undefined;
+  statusLineRoom: Room;
 }
 
 export function quotaWith(
@@ -50,6 +54,7 @@ export function quotaWith(
       new UsageStatusPart(points, { long: settings.showLongWindowsAt, short: settings.showShortWindowsAt }),
     ],
     surface,
+    internals.statusLineRoom,
   );
   const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
   lifecycle.attach(omp);
@@ -66,6 +71,8 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
   const { getSessionCompactionBoundaries } = await import("@oh-my-pi/pi-coding-agent/session/context-usage-runtime");
   const { AgentRegistry } = await import("@oh-my-pi/pi-coding-agent/registry/agent-registry");
   const { isLocalAgentSession } = await import("@oh-my-pi/pi-coding-agent/session/agent-session-handle");
+  const { activeTerminalDriver } = await import("@oh-my-pi/pi-tui/driver/session");
+  const painters = await import("@oh-my-pi/pi-tui/term/paint");
   quotaWith(
     omp,
     settings,
@@ -77,7 +84,8 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
         const session = AgentRegistry.global().get(agentId)?.session;
         return session && isLocalAgentSession(session) ? session : undefined;
       },
+      statusLineRoom: new OmpStatusLineRoom(painters),
     },
-    process.stdout,
+    new OmpTerminalWidth(activeTerminalDriver, process.stdout),
   );
 }

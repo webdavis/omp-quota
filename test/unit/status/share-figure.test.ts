@@ -3,8 +3,8 @@ import { shareFigureOf } from "../../../src/status/share-figure.ts";
 
 const POINTS = { warnAt: 80, alertAt: 95 };
 
-test("a share under the warn point has no tone", () => {
-  expect(shareFigureOf(79, POINTS)).toEqual({ text: "79%" });
+test("a share under the warn point has the success tone", () => {
+  expect(shareFigureOf(79, POINTS)).toEqual({ text: "79%", tone: "success" });
 });
 
 test("a share at the warn point has the warning tone", () => {

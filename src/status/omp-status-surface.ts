@@ -1,6 +1,6 @@
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent";
 import { type PieceTheme, paintedWith } from "./painted-piece.ts";
-import type { StatusPiece } from "./status-piece.ts";
+import { PIECE_GAP, type StatusPiece } from "./status-piece.ts";
 import type { StatusSurface } from "./status-surface.ts";
 
 const KEY = "omp-quota";
@@ -12,7 +12,7 @@ export class OmpStatusSurface implements StatusSurface {
 
   show(pieces: StatusPiece[]): void {
     const ui = this.currentUI();
-    ui.setStatus(KEY, pieces.map((piece) => paintedWith(ui.theme, piece)).join(" "));
+    ui.setStatus(KEY, pieces.map((piece) => paintedWith(ui.theme, piece)).join(PIECE_GAP));
   }
 
   clear(): void {

@@ -2,7 +2,11 @@ import type { ExtensionTheme, ExtensionUIContext } from "@oh-my-pi/pi-coding-age
 
 export class UISpy implements Pick<ExtensionUIContext, "setStatus" | "notify"> {
   messages: object[] = [];
-  theme: Pick<ExtensionTheme, "fg"> = { fg: (color, text) => `<${color}>${text}</${color}>` };
+  theme: Pick<ExtensionTheme, "fg" | "palette" | "italic"> = {
+    fg: (color, text) => `<${color}>${text}</${color}>`,
+    palette: (slot, text) => `<slot ${slot}>${text}</slot>`,
+    italic: (text) => `<em>${text}</em>`,
+  };
 
   setStatus(key: string, text: string | undefined): void {
     this.messages.push({ setStatus: [key, text] });

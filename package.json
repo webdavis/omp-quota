@@ -40,12 +40,12 @@
       },
       "warnAt": {
         "type": "number",
-        "default": 80,
+        "default": 70,
         "description": "The percent at which a figure turns to the warning colour."
       },
       "alertAt": {
         "type": "number",
-        "default": 95,
+        "default": 90,
         "description": "The percent at which a figure turns to the error colour and gets an exclamation mark."
       }
     }
@@ -62,6 +62,7 @@
   },
   "devDependencies": {
     "@oh-my-pi/pi-coding-agent": "19.4.1",
+    "@oh-my-pi/pi-tui": "19.4.1",
     "@types/bun": "^1.4.5",
     "prettier": "^3.10.1",
     "typescript": "^7.0.2"
