@@ -22,6 +22,21 @@ test("still attaches under the latest reply when something else came after it, a
   expect(redrawn).toEqual([7]);
 });
 
+test("keeps the report, and its buttons, only under the reply the latest report went to", () => {
+  const { sut, session } = makeSUT();
+  sut.drawn(aBlock());
+  sut.attach("first report");
+  sut.drawn(aBlock({ message: { timestamp: 9, content: [{ type: "text" }] } }));
+  session.leaf = { type: "message", message: { role: "assistant", timestamp: 9 } };
+
+  sut.attach("second report");
+
+  expect(sut.drawn(aBlock())).toBeUndefined();
+  expect(sut.drawn(aBlock({ message: { timestamp: 9, content: [{ type: "text" }] } }))).toBe(
+    "Done.\n\n---\n\nsecond report",
+  );
+});
+
 function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
   return {
     message: { timestamp: 7, content: [{ type: "text" }] },
