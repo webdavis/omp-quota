@@ -16,14 +16,17 @@ import { OmpReportSurface } from "./report/omp-report-surface.ts";
 import { QuotaReport } from "./report/quota-report.ts";
 import type { ButtonActions } from "./report/buttons/button-actions.ts";
 import { ButtonReportSurface } from "./report/buttons/button-report-surface.ts";
+import { OmpButtonActions } from "./report/buttons/omp-button-actions.ts";
 import { OmpReplies } from "./report/buttons/omp-replies.ts";
-import { LINK_SCHEME } from "./report/buttons/reply-markdown.ts";
+import { LINK_SCHEME } from "./report/buttons/report-links.ts";
 import { paintedWith } from "./status/painted-piece.ts";
 import { ReadingsStore } from "./readings/readings-store.ts";
 import { SystemClock } from "./readings/system-clock.ts";
 import { UsageStatusPart } from "./usage/usage-status-part.ts";
 import { type ContextModel, type ContextSource, OmpContextReader } from "./context/omp-context-reader.ts";
 import { OmpUsageReader } from "./usage/omp-usage-reader.ts";
+import { OmpCompactionCeiling } from "./context/omp-compaction-ceiling.ts";
+import { OmpAgentSessions } from "./context/omp-agent-sessions.ts";
 
 type Omp = Pick<ExtensionAPI, "on" | "registerCommand" | "registerLinkScheme" | "registerAssistantTextRenderer">;
 
@@ -49,23 +52,18 @@ export function quotaWith(
     clock,
     surface,
   );
-  const points = { warnAt: settings.warnAt, alertAt: settings.alertAt };
   const refresher = new ChipRefresher(
     store,
     clock,
     new ProcessPane(output),
-    [
-      new AttentionStatusPart(),
-      new ContextStatusPart(points),
-      new UsageStatusPart(points, { long: settings.showLongWindowsAt, short: settings.showShortWindowsAt }),
-    ],
+    [new AttentionStatusPart(), new ContextStatusPart(settings), new UsageStatusPart(settings)],
     surface,
     internals.statusLineRoom,
   );
   const lifecycle = new ChipLifecycle(store, refresher, surface, settings.notices, clock);
   lifecycle.attach(omp);
 
-  const report = new QuotaReport(store, clock, { points, timeZone: undefined });
+  const report = new QuotaReport(store, clock, { points: settings, timeZone: undefined });
   const replies = new OmpReplies(() => context());
   const buttons = new ButtonReportSurface(
     new OmpReportSurface(() => context().ui),
@@ -95,15 +93,10 @@ export default async function quota(omp: ExtensionAPI): Promise<void> {
     omp,
     settings,
     {
-      ceilingPercentOf: (model) =>
-        getSessionCompactionBoundaries(omp.pi.settings, model.contextWindow ?? 0, model as never)?.thresholdPercent ??
-        null,
-      agent: (agentId) => {
-        const session = AgentRegistry.global().get(agentId)?.session;
-        return session && isLocalAgentSession(session) ? session : undefined;
-      },
+      ceilingPercentOf: new OmpCompactionCeiling(getSessionCompactionBoundaries, omp.pi.settings).percentOf,
+      agent: new OmpAgentSessions(() => AgentRegistry.global(), isLocalAgentSession).sessionOf,
       statusLineRoom: new OmpStatusLineRoom(painters),
-      buttonActions: { copy: (text) => void copyToClipboard(text), open: openPath },
+      buttonActions: new OmpButtonActions(copyToClipboard, openPath),
     },
     new OmpTerminalWidth(activeTerminalDriver, process.stdout),
   );

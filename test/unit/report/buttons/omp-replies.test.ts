@@ -16,7 +16,7 @@ test("draws what was attached under the latest reply, and redraws that reply", (
 test("still attaches under the latest reply when something else came after it, and says so", () => {
   const { sut, redrawn, session } = makeSUT();
   sut.drawn(aBlock());
-  session.leaf = { type: "message", message: { role: "bashExecution", timestamp: 9 } };
+  session.branch.push({ type: "message", message: { role: "bashExecution", timestamp: 9 } });
 
   expect(sut.attach("rows")).toBe("above later entries");
   expect(redrawn).toEqual([7]);
@@ -27,7 +27,7 @@ test("keeps the report, and its buttons, only under the reply the latest report 
   sut.drawn(aBlock());
   sut.attach("first report");
   sut.drawn(aBlock({ message: { timestamp: 9, content: [{ type: "text" }] } }));
-  session.leaf = { type: "message", message: { role: "assistant", timestamp: 9 } };
+  session.branch.push({ type: "message", message: { role: "assistant", timestamp: 9 } });
 
   sut.attach("second report");
 
@@ -35,6 +35,14 @@ test("keeps the report, and its buttons, only under the reply the latest report 
   expect(sut.drawn(aBlock({ message: { timestamp: 9, content: [{ type: "text" }] } }))).toBe(
     "Done.\n\n---\n\nsecond report",
   );
+});
+
+test("counts the reply as last when only entries omp does not draw follow it", () => {
+  const { sut, session } = makeSUT();
+  sut.drawn(aBlock());
+  session.branch.push({ type: "credential_pin" }, { type: "model_usage" });
+
+  expect(sut.attach("rows")).toBe("under the last entry");
 });
 
 function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
@@ -49,12 +57,12 @@ function aBlock(overrides: Partial<ReplyBlock> = {}): ReplyBlock {
 
 function makeSUT() {
   const redrawn: number[] = [];
-  const session: { leaf: SessionEntry | undefined } = {
-    leaf: { type: "message", message: { role: "assistant", timestamp: 7 } },
+  const session: { branch: SessionEntry[] } = {
+    branch: [{ type: "message", message: { role: "assistant", timestamp: 7 } }],
   };
   const sut = new OmpReplies(() => ({
     ui: { rerenderMessage: (reply) => void redrawn.push(reply) },
-    sessionManager: { getLeafEntry: () => session.leaf },
+    sessionManager: { getBranch: () => session.branch },
   }));
   trackForMemoryLeaks(sut, "OmpReplies");
   return { sut, redrawn, session };

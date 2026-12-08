@@ -1,12 +1,11 @@
-import type { ReportButton, ReportPiece } from "../report-piece.ts";
+import type { ReportPiece } from "../report-piece.ts";
 import type { ReportSurface } from "../report-surface.ts";
 import type { ButtonActions } from "./button-actions.ts";
-import { buttonOfLink } from "./link-button.ts";
 import type { Replies } from "./replies.ts";
-import { replyMarkdownOf } from "./reply-markdown.ts";
+import { ReportLinks } from "./report-links.ts";
 
 export class ButtonReportSurface implements ReportSurface {
-  private shown: ReportButton[] = [];
+  private readonly links = new ReportLinks();
 
   constructor(
     private readonly plain: ReportSurface,
@@ -16,13 +15,12 @@ export class ButtonReportSurface implements ReportSurface {
   ) {}
 
   print(lines: ReportPiece[][]): void {
-    const { markdown, buttons } = replyMarkdownOf(lines, this.paint);
-    this.shown = buttons;
-    if (this.replies.attach(markdown) !== "under the last entry") this.plain.print(lines);
+    if (this.replies.attach(this.links.markdownOf(lines, this.paint)) !== "under the last entry")
+      this.plain.print(lines);
   }
 
   activate(url: string): void {
-    const button = buttonOfLink(url, this.shown);
+    const button = this.links.buttonOf(url);
     if (!button) return;
     if ("copies" in button) this.actions.copy(button.copies);
     else this.actions.open(button.opens);
